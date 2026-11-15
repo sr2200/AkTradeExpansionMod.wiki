@@ -1,0 +1,73 @@
+> このページは [`docs/trade-mod-design.md`](https://github.com/sr2200/AkTradeExpansionMod/blob/main/docs/trade-mod-design.md) から自動で作っています。Wiki で直接編集しても、次に作り直した時に消えます。
+
+## F. データ保存・マルチ対応
+
+### F-1. 永続化
+
+- `SavedData` を **サーバー全体の SavedDataStorage**（`MinecraftServer.getDataStorage()`）に1つ。ID は `ak_trade_expansion:markets`。全次元の市場を保持（各市場が次元IDを持つ）。（確認済：付録A）
+  - 定義：`new SavedDataType<>(Identifier, MarketRegistry::new, CODEC, null)`。第4引数（データ変換の種類 `DataFixTypes`）は null。バニラの読み込み処理は null だと例外になるが、Fabric API（`fabric-object-builder-api-v1` の `SavedDataStorageMixin`）が null の時は変換を飛ばすため問題ない。将来データ形式を変える時は `schemaVersion` を見て自前で移行する。
+  - 保存形式は Codec（NBT）。フィールド名は snake_case（`schema_version`, `currency_ratios`, `next_id`, `markets`、市場は `id`, `dimension`, `center`, `origin`, `profile`, `level`, `last_level_check`, `stalls`, `last_update`, `goods`、v0.15 で `naming{name, namer}`（C-4）、v0.14 で `requests`, `last_request_refresh`, `next_request_id`, `shortages`（`goods`・`multiplier` のリスト）, `shortage_period`、商品は `item` と `state{price_factor, pressure, stock, last_trade, history, last_sample_day}`）。v0.14・v0.15 で増えた項目はどれも省略可（無ければ既定値）なので、`schema_version` は 2 のまま。`schema_version` 2（段階7）から商品は**商品ID**（`ak_trade_expansion:bread`）で記録する。フィールド名は互換のため `item` のまま。版1のデータ（アイテムIDで記録）は読み込み時に `minecraft:bread` → `ak_trade_expansion:bread` のように自動で移行する。商品は表示順を保つため Map ではなくリストで保存する。
+- 構造：
+
+```
+MarketRegistry
+ ├ schemaVersion: int
+ ├ currencyRatios: int[4]           … E-4 用
+ ├ nextId: long
+ └ markets: Map<MarketId, Market>
+     Market
+      ├ id, dimension, center(BlockPos), profileId, origin
+      ├ stallPositions: Set<BlockPos>
+      ├ level: int, lastLevelCheckGameTime: long   … D-4
+      ├ requests: List<Request>, lastRequestRefresh: long, nextRequestId: int   … J章（v0.12、段階13）
+      ├ shortages: Map<GoodsId, multiplier>, shortagePeriod: long   … K章（v0.12、段階13）
+      ├ name: String?（無ければ自動の名前）, namer: UUID?   … C-4（v0.15）
+      ├ lastUpdateGameTime: long
+      └ goods: Map<GoodsId, GoodState>
+           GoodState { priceFactor(double), X(double), S(double), lastTradeGameTime, history: List<X>（最大14日）, lastSampleDay }   … 基準価格 B は保存せず D-1 の式で計算。history は相場グラフ用（A-4。1日1回、市場の更新時に X を記録）
+```
+- 【v0.48】雇い人（Q章）も同じ `ak_trade_expansion:markets` に持つ：`next_employee_id`・`employees`（項目は Q-4）。どれも省略可能。
+- 【v0.62】`clock_offset`：市場の時計のずれ（tick、B-3。省略時 0）。
+- 【v0.66 で整理】上の図より後に足した市場の項目（どれも省略可能で、`schema_version` は 2 のまま）：`measured_level`（N-3）、`shelved`（D-4）、`specials`・`special_day`（D-5）、`reputation`・`bonus_specials`（M章）、`development`・`development_since`・`contributors`・`facilities`・`facility_donations`・`markers`（N-7）、`trends`・`trend_period`（P章）、`rival_day`（O-6）。ワールド全体の項目：`rival_day`・`next_campaign_id`・`campaigns`（O-6）、`next_employee_id`・`employees`（Q-4）、`clock_offset`。保存の往復は `MarketCodecTest` で確かめる。
+- 書き込み：取引時に `setDirty()`。保存はバニラの自動保存に任せる。
+- 【v0.9】銀行口座は別の SavedData `ak_trade_expansion:bank`（サーバー全体に1つ）：`accounts: Map<UUID, Account>`、`Account { balance: long, cardNumber: int }`。財布の残高はアイテム側（データコンポーネント）に持つので、保存データには入らない。
+- 交易所ブロックエンティティは `market_id`（未割当は `-1`。自然生成品は最初の右クリックまで未割当、A-3）と `origin`（`natural`/`crafted`。v0.4.1 で追加、段階8で実装済み。割り当て直しの判定に使う。保存されていない古い屋台は A-3 のとおり補う）を保存。【v0.16、段階10】紐付いた商人NPCの UUID（`trader`）も保存する。商人NPC 側は `market_id`・紐付いた交易所の座標 `stall`（①④のみ）・`link_nearby_stall`（村の建物で置かれ、まだ紐付けていない印）を自分のエンティティデータに持つ（保存データには入らない）。
+- データパックで定義が消えた商品は状態を残したまま「非表示」にする（再追加で復活）。
+
+### F-2. サーバー・クライアント同期
+
+**原則：取引の成否と状態の変更はすべてサーバー。クライアントはサーバーと同じ式でプレビューを計算して表示するだけ**（確定はサーバーの再計算で行う）。シングルでも内部サーバーで同じ処理が走るので分岐不要。
+
+| パケット | 方向 | 内容 | 送るタイミング | 状態 |
+|---|---|---|---|---|
+| `MarketSnapshotS2C` | S→C | 【v0.29】**見ている人ごと**に作る（評判の効果を入れた商品パラメータ・評判の掘り出し物の出し分け・依頼の報酬と納品可否・評判の情報）。 市場ID、中心座標、サーバーの時刻（`recovery.clock` の時計、B-3）、全商品の（**確定済みパラメータ** B・τ・s・T・Scap・r・Vmin・Vmax・c・H（c・H は v0.14.1、B-3）, X, S, 商品ID, アイテムID, 取引単位 unit, 買える・売れる, 不足品の印（K章）, `components` を解決した付加情報と減額買取の可否（D-2・A-4）, 直近14日の X の記録（相場グラフ、A-4））、依頼の一覧（J章）と市場レベル（v0.11：銀行タブを出すかの判定に使う。画面タイトルは屋台の表示名「市場名（レベル名）」として送る、C-4） | 画面を開いた時／その市場（と波及先）が変化した時に、その市場の画面を開いている全員へ／取引失敗時に本人へ | 実装済 |
+| ~~`MarketDeltaS2C`~~ | — | — | — | 作らない（Q19。全体スナップショットの再送で十分） |
+| `TradeRequestC2S` | C→S | 市場ID, 商品ID, 方向（buy=true/false）, 数量（取引単位の数）, 期待合計額, カード払いか（v0.11）, Shift で全数か（v0.14。true の時だけ数量の上限が `trade.maxPerTransaction` ではなく 2,304） | 購入/売却ボタン | 実装済 |
+| `SellAllC2S` | C→S | 市場ID, 商品ごとの（商品ID・単位の数）, 確認の枠に出した合計, カード払いか | 「まとめて売る」の確定（v0.32、A-4）。結果は `TradeResultS2C`（数量はアイテムの個数の合計） | 実装済 |
+| `TradeResultS2C` | S→C | 結果コード（B-5）, 方向, 数量, 合計額（成功時は取引額、`PRICE_CHANGED` 時はサーバーの再計算額、その他の失敗時は 0） | 取引処理後 | 実装済 |
+| `ExchangeRequestC2S` / `ExchangeResultS2C` | C→S / S→C | 市場ID, 下側のコイン種, 方向（まとめる／崩す）, 枚数（上位のコインの枚数） ／ 結果コード | 両替タブのボタン | 実装済（段階11） |
+| `BankRequestC2S` | C→S | 市場ID, 操作（預け入れ／引き出し／カード発行）, 金額 | 銀行タブのボタン | 実装済 |
+| `AccountS2C` | S→C | 銀行残高, 有効なカードを持っているか, 直前の銀行操作の結果 | 画面を開いた時／取引・銀行操作の後に本人へ | 実装済 |
+| `WalletWithdrawC2S` | C→S | どちらの手か, コイン種, 枚数 | 財布の画面で取り出す | 実装済 |
+| `VillagerPricesS2C` | S→C | 村人の取引画面のID, 取引ごとのコインの代金（コイン化しない取引は -1） | 村人・行商人の取引一覧を送る時（v0.20、段階14a、H-3） | 実装済 |
+| `ConfigSyncS2C` | S→C | G章「クライアントに同期する値」（v0.11：財布の容量・銀行タブの市場レベル・カード手数料も。v0.29.1：預金の利率と上限も。v0.59：両替の手数料も。v0.62：市場の時計のずれも） | ログイン時／`/aktradeex reload` 時／`/aktradeex clock advance` 時 | 実装済 |
+| `BoardRequestC2S` / `BoardS2C` | C→S / S→C | 市場ID ／ 近くの市場ごとの（ID・表示名「名前（レベル名）」（v0.15、C-4）・相対座標 dx/dz（方角と距離はクライアントで計算）・中心座標（v0.34、地図への登録用）・商品の価格と在庫・不足の印・お買い得の割合（v0.24、今いる市場と比べて安く買える％・高く売れる％））・実際に使った半径（v0.59、`board.radius` × 酒場の倍率。市場が無い時の案内に出す） | 掲示板タブを開いた時 | 実装済（段階13） |
+| `TradableItemsS2C`（v0.47） | S→C | 市場で扱う品の ID の一覧（どれかの商品定義が買う・売る品） | 参加した時・データパックの再読み込みの後・`/aktradeex reload` の後 | 実装済（I章） |
+| `PriceLookupC2S` / `PriceLookupS2C`（v0.47） | C→S / S→C | 品の ID ／ 品の ID・半径（`board.radius`）・市場ごとの（ID・表示名・距離・プレイヤーからの dx/dz・単位・買値・売値（-1 は不可）・在庫・品不足の印）。近い順に最大5つの市場 | レシピ表示 Mod の「市場の相場」のページを表示している間（5秒ごと） | 実装済（I章） |
+| `StaffRequestC2S` / `StaffS2C`（v0.48） | C→S / S→C | 市場ID・操作（一覧・行き先・雇う・設定・休ませる・お金と品の出し入れ・解雇）・雇い人の番号・品・行き先・数・買値の上限・売値の下限・金額・カード払い ／ 操作の結果・雇う条件と費用・自分の雇い人の一覧（様子・所持金・荷・合計・最近のできごと）・ここで雇える品・行き先の一覧（名前・方角・距離・今の売値）。行き先と雇い人ごとに、港による移動時間の倍率と見張り塔による事故の確率の倍率（v0.59、目安の表示に使う。移動時間は `StaffMath.travelTicks` をサーバーと共通で使う） | 「雇い人」タブを開いた時・開いている間5秒ごと・操作した時 | 実装済（Q章） |
+| `QuestDeliverC2S` / `QuestResultS2C` | C→S / S→C | 市場ID, 依頼の番号, カード払いか ／ 結果コード, 種類（納品・荷箱の受け取り・荷箱の届け、v0.35）, 金額（報酬・払った保証金・受け取った報酬＋保証金）, 届けた荷箱の数 | 依頼タブの「納品する」 | 実装済（段階13） |
+| `QuestAcceptC2S` | C→S | 市場ID, 依頼の番号, カード払いか（v0.35） | 「依頼を受ける」（v0.29、J章・M章）。輸送依頼では「荷箱を受け取る」（保証金を払う、v0.35、J-2）。結果は輸送依頼の時だけ `QuestResultS2C` で返す | 実装済 |
+| `CargoDeliverC2S` | C→S | 市場ID, カード払いか | 依頼タブの「荷箱を届ける」（v0.35、J-2）。インベントリにあるこの市場あての荷箱をすべて届ける。結果は `QuestResultS2C` | 実装済 |
+| `DevelopmentRequestC2S` / `DevelopmentResultS2C` | C→S / S→C | 市場ID, 操作（コインの寄付・資材の寄付・建てる・杭をもらう）, 金額, 建物のID, カード払いか ／ 結果コード, 操作, 金額または個数, 増えた・使った発展度 | 「発展」タブ（v0.37、N-6）。スナップショットには発展度・寄付した人・建物の一覧など（`DevelopmentView`、N-7）を足した | 実装済 |
+
+- 【v0.9】`TradeRequestC2S` に支払い方法（カード／現金）を追加した（段階12、実装済）。カードを選んだのに有効なカードが無い時は新しい結果コード `CARD_INVALID`。
+
+- **価格はクライアントでも計算する**（v0.4 で変更）：スナップショットは価格そのものではなく、計算に必要な値を送る。クライアントは共通コードの `PriceModel` で買値・売値・合計・最大数量を計算し、時間による回復も「スナップショットのゲーム時刻 → 自分のゲーム時刻」の差で計算する。これによりプレビュー額とサーバーの計算額が一致する（境目のずれについては A-4）。
+- 画面は `AbstractContainerMenu` ＋ `ExtendedMenuType`（`fabric-menu-api-v1`。開く時に `OpenData(市場ID, 屋台の座標, 商人のエンティティID)` を渡す。交易所から開いた時は商人のIDが -1。【v0.16、段階10】商人NPCから開く場合は画面の有効性を商人で判定する（商人が生きていて `trade.maxDistance` 以内、A-5）。メニューはプレイヤーインベントリと売却スロット1枠を持つ（v0.14、A-4）。（確認済：付録A）
+- サーバー側で必ず検証：プレイヤーが開いている画面の市場IDが要求と一致、屋台が存在し `trade.maxDistance`（既定8）以内、数量が 1〜`trade.maxPerTransaction`（Shift で全数の時は 2,304）、アイテム実在（B-5 の結果コード参照）。
+- 同時取引：サーバーのメインスレッドで処理するので排他は不要。Fabric の `ServerPlayNetworking` の受信処理は最初からサーバースレッドで呼ばれるため、`server.execute()` は不要（Fabric の仕様からの判断で、実機では未確認）。
+- 経済ログ：`[TradeExpansion] Steve SELL minecraft:diamond_sword x10 @market#12 total=5,517c`（設定 `log.trades`。金額は3桁区切り。カード払いの時は末尾に ` (card)`）。
+
+---
+
+← [[E. 通貨|設計書-E-通貨]]　｜　[[目次|設計書]]　｜　[[G. 設定項目一覧|設計書-G-設定項目一覧]] →

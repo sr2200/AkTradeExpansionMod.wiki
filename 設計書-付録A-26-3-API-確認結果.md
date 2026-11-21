@@ -34,7 +34,7 @@
 | 権限 | `Commands.hasPermission(PermissionCheck)`。定数は `LEVEL_ALL`〜`LEVEL_OWNERS` | 段階8 |
 | Mod Menu・YACL | `ModMenuApi.getModConfigScreenFactory()`、`YetAnotherConfigLib.createBuilder()`（YACL `3.9.7+26.3-fabric`、Mod Menu `21.0.0`）。一覧の編集は `ListOption` を `category.group(...)` に入れる | 段階8 |
 | ルートの追加 | `LootTableEvents.MODIFY_DROPS`（テーブルのキー・`LootContext`・結果のリスト）。倒した人は `LootContextParams.LAST_DAMAGE_PLAYER` | 段階11（E-2） |
-| 村の建物の追加 | `StructureTemplatePool` の private フィールド `templates`（重みの数だけ並ぶ）・`rawTemplates` を Accessor Mixin で書き換え。要素は `StructurePoolElement.legacy(id, processors).apply(Projection.RIGID)`。`ServerLifecycleEvents.SERVER_STARTING` でサーバーの登録情報から取る | 段階9 |
+| 村の建物の追加 | `StructureTemplatePool` の private フィールド `templates`（重みの数だけ並ぶ）・`rawTemplates` を Accessor Mixin で書き換え。要素は `StructurePoolElement.single(id, processors).apply(Projection.RIGID)`（【v0.73】`legacy` から変更。`legacy` は構造物の空気を置かないので、先に生えていた草が床の上に残った）。`ServerLifecycleEvents.SERVER_STARTING` でサーバーの登録情報から取る | 段階9 |
 | 構造物NBT | 26.3 のパレットはブロック名を `id` キーで持つ（旧 `Name`）。DataVersion 5023。村の家の入口は `minecraft:building_entrance` のジグソー | 段階9 |
 | 破壊の取り消し | `PlayerBlockBreakEvents.BEFORE` で false を返す | 段階9（A-3） |
 | 手に持った物での右クリック | `useItemOn(...)`。対象外の時は `InteractionResult.TRY_WITH_EMPTY_HAND` を返すと `useWithoutItem` に進む | v0.15（C-4） |

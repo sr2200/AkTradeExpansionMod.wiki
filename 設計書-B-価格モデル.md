@@ -129,8 +129,9 @@ n は最大でもインベントリ分（2,304個）なのでループで十分�
 | `CARGO_TAKEN` | 輸送依頼の荷箱を、ほかのプレイヤーがすでに受け取った（v0.35、J-2） |
 | `NO_CARGO` | この市場あての荷箱を持っていない（v0.35、J-2） |
 | `CARGO_EXPIRED` | この市場あての荷箱が、どれも期限切れ（v0.35、J-2） |
+| `MARKET_GONE` | 開いている画面の市場が `market delete` で消された（v0.77。「この市場はなくなりました」）。画面の市場 ID と同じで、その市場が無い時だけ。ほかの市場 ID で無い市場は `INVALID_REQUEST` |
 
-検証の順序：`INVALID_REQUEST` → `TOO_FAR` → `CREATIVE_NOT_ALLOWED` → `CARD_INVALID` → `NOT_AVAILABLE` →（遅延回復）→ 在庫系（`INSUFFICIENT_STOCK` / `STOCK_FULL`）→ `PRICE_CHANGED` → 所持系（`INSUFFICIENT_FUNDS` / `INVENTORY_FULL` / `INSUFFICIENT_ITEMS`）。
+検証の順序：（`MARKET_GONE`）→ `INVALID_REQUEST` → `TOO_FAR` → `CREATIVE_NOT_ALLOWED` → `CARD_INVALID` → `NOT_AVAILABLE` →（遅延回復）→ 在庫系（`INSUFFICIENT_STOCK` / `STOCK_FULL`）→ `PRICE_CHANGED` → 所持系（`INSUFFICIENT_FUNDS` / `INVENTORY_FULL` / `INSUFFICIENT_ITEMS`）。
 
 ### B-6. 搾取防止の条件
 

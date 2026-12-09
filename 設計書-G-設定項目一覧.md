@@ -10,10 +10,10 @@
 - 保存すると `config/ak_trade_expansion.json` に書き込む。**シングルプレイ**では内部サーバーが同じファイルを使うので、保存した時点で反映する（`/aktradeex reload` と同じ処理を呼ぶ）。
 - **マルチプレイに接続中**は、サーバー側の項目を「サーバーの値（変更不可）」として灰色で表示し、クライアント側の項目（`client.*`）だけ変更できる。サーバーの設定を変えるには、サーバーの `config/ak_trade_expansion.json` を編集して `/aktradeex reload` を実行する。
 - **依存関係**：Mod Menu と YACL は任意の依存（`fabric.mod.json` の `suggests`）。入っていない環境でも Mod は動き、設定画面の代わりに設定ファイルを直接編集する。コードは Mod Menu の `modmenu` エントリーポイント（`ModMenuApi`）から YACL を呼ぶ形にし、YACL が無い時はクラスを読み込まないようにする（読み込むとクラッシュするため）。
-- **対応版**：YACL `3.9.7+26.3-fabric`（maven.isxander.dev）、Mod Menu `21.0.0`（maven.terraformersmc.com）。どちらも公式の Maven で 26.3 向けを確認済み（段階8）。`build.gradle` では `compileOnly` ＋ `localRuntime`（開発時だけ読み込み、配布物には含めない）。
+- **対応版**：YACL `3.9.12+26.4-fabric`（maven.isxander.dev）、Mod Menu `22.0.0-rc.1`（maven.terraformersmc.com）。【v1.02】26.4 正式版向けの YACL 3.9.12 と Mod Menu rc.1 に上げた（v1.01 は 26.4-pre-1 向けの YACL 3.9.11 と Mod Menu beta.2）。v1.00 までは 26.3 向けの YACL `3.9.7+26.3-fabric`・Mod Menu `21.0.0`（段階8）。Mod Menu はまだ正式版の前（rc）なので、正式版が出たら上げる。`build.gradle` では `compileOnly` ＋ `localRuntime`（開発時だけ読み込み、配布物には含めない）。
 - 価格・相場など一部の項目は、変えると既存の市場の価格がすぐ変わる。設定画面の説明文でその旨を示す。
 
-> **実装状況**：設定ファイルは段階8で実装済み。JSON はカテゴリごとのオブジェクトで、キーは下表のとおり（例：`{"recovery": {"halfLifeDays": 2.0}, "trade": {"allowCreative": false}}`）。初回起動時に全項目を既定値で書き出す。書かれていない項目は既定値、範囲外の値は範囲内に直して警告ログを出す（ファイル全体を捨てない）。【v0.67】ファイルは保存するまで書き直さないので、前の版の**既定値**が残っていることがある。既定を変えた項目のうち必要なものは、読み込む時に古いファイルを見分けて新しい既定に読み替える（`ConfigManager.migrate`。今は `development.siteSearchLimit` だけ：`siteRadiusPerLevel` が無いファイルで 256 なら 4096 にして情報ログを出す）。`/aktradeex reload` か設定画面の保存で読み直す。表の中の項目はすべて実装済み（v0.31。初回支給とネザー連動を実装して、値だけの項目は無くなった）。掲示板・依頼・需要・商人・村人（`board.*`・`quest.*`・`demand.*`・`trader.*`・`villager.*`）の項目は v0.14 で設定ファイルと設定画面（「掲示板・依頼・需要」タブ）に追加した。v0.27 で「商品」タブを追加し、「追加の商品と消耗品」画面（Q53）を開けるようにした。この画面はアイテムのアイコン一覧（名前・IDで検索）・選んだアイテム・基準価格の入力欄・登録済みの一覧からなり、「追加の商品」「消耗品に追加」「消耗品から除外」の3つを切り替える。「完了」で `goods`・`consumables` だけを設定ファイルに書いてすぐ読み直す（ほかのタブの未保存の変更は書かない）。リモートのサーバーにつないでいる間は開けない。【v0.71】タイトル画面（ワールドに入っていない時）も開けない（アイコンを描くアイテムのデータがワールドを読み込むまで無く、開くとゲームが落ちていた）。`trade.bulkDiscounts` は設定ファイルにある段階の数だけ「取引」タブに出る（段階の追加・削除は設定ファイルで行う）。
+> **実装状況**：設定ファイルは段階8で実装済み。JSON はカテゴリごとのオブジェクトで、キーは下表のとおり（例：`{"recovery": {"halfLifeDays": 2.0}, "trade": {"allowCreative": false}}`）。初回起動時に全項目を既定値で書き出す。書かれていない項目は既定値、範囲外の値は範囲内に直して警告ログを出す（ファイル全体を捨てない）。【v0.67】ファイルは保存するまで書き直さないので、前の版の**既定値**が残っていることがある。既定を変えた項目のうち必要なものは、読み込む時に古いファイルを見分けて新しい既定に読み替える（`ConfigManager.migrate`。今は `development.siteSearchLimit` だけ：`siteRadiusPerLevel` が無いファイルで 256 なら 4096 にして情報ログを出す）。`/aktradeex reload` か設定画面の保存で読み直す。表の中の項目はすべて実装済み（v0.31。初回支給とネザー連動を実装して、値だけの項目は無くなった）。掲示板・依頼・需要・商人・村人（`board.*`・`quest.*`・`demand.*`・`trader.*`・`villager.*`）の項目は v0.14 で設定ファイルと設定画面（「掲示板・依頼・需要」タブ）に追加した。v0.27 で「商品」タブを追加し、「追加の商品と消耗品」画面（Q53）を開けるようにした。この画面はアイテムのアイコン一覧（名前・IDで検索）・選んだアイテム・基準価格の入力欄・登録済みの一覧からなり、「追加の商品」「消耗品に追加」「消耗品から除外」の3つを切り替える。「完了」で `goods`・`consumables` だけを設定ファイルに書いてすぐ読み直す（ほかのタブの未保存の変更は書かない）。【v0.92】アイテムの一覧（9列×7行）と登録済みの一覧（8列×4行）の右に、交易画面と同じスクロールバー（A-4。ホイール・つまみのドラッグ・溝のクリックで1ページ）を出す。「追加」した品は登録済みの一覧の見える所までスクロールする。「追加の商品」でアイコンを選ぶと、基準価格の欄に**推奨の基準価格**を入れ、下の行に「推奨 Nc（レシピと材料の値段から）」か「（アイテムの性質からの目安）」と出す（入れた値は直してから「追加」できる）。推奨の値は `data/PriceSuggester`（計算は `core/PriceEstimate`、テスト `PriceEstimateTest`）：ワールドのレシピ（特殊なレシピを除くすべての種類：作業台・かまど類・石切台・鍛冶台）のうち、選んだアイテムを作るものについて、材料それぞれの1個の値段（商品なら基準価格 ÷ 取引単位。`components` のある商品は使わない。商品でない材料はそのレシピから、4段まで）の合計 ÷ できる数。2種類以上の材料を組み合わせる時は ×1.25（商品設計書 1-1 の加工品。合計の1割に満たない材料、例えば道具の棒は種類に数えない）。材料に選べる品が複数ある時はいちばん安いもの、レシピが複数ある時はいちばん安いものを使う。どのレシピも値段が出ない時は、アイテムの性質からの目安：スタック 1 なら 40c、16 まで 10c、それ以外 4c。食べ物は「満腹度 × 2.5 ＋ 隠し満腹度 × 1.5」と比べて高い方、耐久値があれば耐久値 × 0.25 を足し、レア度で ×1・×3・×8・×20。10c 以上は1c単位、それより下は 0.1c 単位に丸める（0.01c 未満にしない）。この画面は1人用のワールド（LAN で公開している人を含む）でしか開けないので、レシピはそのワールドのサーバーから読む。リモートのサーバーにつないでいる間は開けない。【v0.71】タイトル画面（ワールドに入っていない時）も開けない（アイコンを描くアイテムのデータがワールドを読み込むまで無く、開くとゲームが落ちていた）。`trade.bulkDiscounts` は設定ファイルにある段階の数だけ「取引」タブに出る（段階の追加・削除は設定ファイルで行う）。
 
 **クライアントに同期する値（段階8で実装）**：クライアントはプレビューを自分で計算する（F-2）ため、次の値がサーバーと違うとプレビュー額がずれて取引が `PRICE_CHANGED` で中止され続ける。ログイン時と `/aktradeex reload` 時に同期する。
 
@@ -71,6 +71,10 @@
 | 距離 | `distance.falloffExponent` | 2.0 | 0.5〜5 | p |
 | 距離 | `distance.linkNetherToOverworld` | true | bool | 【v0.31 で実装、既定を ON に】ネザー×8 でオーバーワールドと相場を連動（C-2・C-3） |
 | 距離 | `distance.minNewMarketDistance` | 256 | 0〜10000 | クラフト屋台で新規市場を作れる最小距離（C-1） |
+| 距離 | `route.enabled` | true | bool | 【v0.74】交易路（C-5）。OFF で道標は置けるが何もつながらない |
+| 距離 | `route.signpostSpacing` | 64 | 16〜256 | 【v0.74】同じ道になる道標どうしの距離（水平） |
+| 距離 | `route.roadWeight` | 0.5 | 0〜1 | 【v0.74】交易路でつながった市場の波及の重みの最小値 |
+| 距離 | `route.maxRoutesPerMarket` | 4 | 0〜16 | 【v0.74】1つの市場の交易路の数（短い順に残す。0 で交易路なし） |
 | 市場 | `market.minGoods` | 10 | 1〜100 | 1市場の商品数の下限（レベル1、D-4） |
 | 市場 | `market.maxGoods` | 20 | minGoods〜100 | 1市場の商品数の上限（最大レベル、D-4） |
 | 市場 | `market.levelThresholds` | `[5,10,20,40]` | 昇順の整数4つ | レベル2〜5になるベッド数（オーバーワールド・他Modの次元、D-4） |
@@ -103,13 +107,16 @@
 | 商人 | `trader.spawnOnOpen` | true | bool | 交易所を開いた時、紐付いた商人がいなければ正面に出す（A-5、段階10） |
 | 財布 | `wallet.capacity` | 20000 | 1000〜1e9 | 財布1つに入る金額（c、E-6） |
 | 財布 | `wallet.autoCollect` | true | bool | 財布を持っている間、コインを自動で財布に入れる |
+| 商人の手帳 | `notebook.dailyReport` | true | bool | 【v0.81】朝に前の日の売上・利益などをチャットで知らせる（T-2。各プレイヤーは手帳で止められる） |
+| 商人の手帳 | `notebook.keepDays` | 7 | 1〜30 | 【v0.81】帳簿を残す日数（休んでいた後の日報もこの日数までまとめる、T-1） |
+| 商人の手帳 | `notebook.priceNotes` | 16 | 0〜64 | 【v0.81】価格メモに残す市場の数（最近交易画面を開いた順。0 で記録しない、T-4） |
 | 銀行 | `bank.minMarketLevel` | 3 | 1〜5 | 銀行タブが出る市場レベル（E-7） |
 | 銀行 | `bank.interestRatePerDay` | 0.0003 | 0〜0.01 | 【v0.29.1】預金の利率（ゲーム内1日あたり、毎日複利。0.0003＝0.03%、10日で約 0.3%。0 で利息なし、E-7） |
 | 銀行 | `bank.interestMaxBalance` | 100000 | 0〜1e12 | 【v0.29.1】利息が付く残高の上限（超えた分には付かない。0 で上限なし、E-7） |
 | 銀行 | `bank.cardFee` | 100 | 0〜1e6 | カード発行手数料（c、E-8） |
 | 銀行 | `bank.cardTransactionFee` | 0.0 | 0〜0.1 | カード払い1回の手数料（割合） |
 | ログ | `log.trades` | true | bool | 取引ログ（v0.9：銀行の預け入れ・引き出しも出す） |
-| 管理 | `command.permissionLevel` | 2 | 0〜4 | `/aktradeex` 管理系サブコマンドに必要な権限レベル（2＝OP）。26.3 の権限判定は数値ではなく定数なので、0→`Commands.LEVEL_ALL`、1→`LEVEL_MODERATORS`、2→`LEVEL_GAMEMASTERS`、3→`LEVEL_ADMINS`、4→`LEVEL_OWNERS` に変換して `Commands.hasPermission(...)` に渡す（判定のたびに設定を読むので `/aktradeex reload` で反映） |
+| 管理 | `command.permissionLevel` | 2 | 0〜4 | `/aktradeex` 管理系サブコマンドに必要な権限レベル（2＝OP）。権限判定は数値ではなく定数なので、0→`CommandPermissionLevels.LEVEL_ALL`、1→`LEVEL_MODERATORS`、2→`LEVEL_GAMEMASTERS`、3→`LEVEL_ADMINS`、4→`LEVEL_OWNERS` に変換する。26.4 ではコマンドの `requires` にバニラの権限判定しか渡せないので、判定のたびに設定を読む `PermissionCheck` を作って `Commands.hasPermission(...)` に渡す（`/aktradeex reload` で反映） |
 | バニラ | `vanilla.disableVillagerTrades` | false | bool | バニラ村人の交易を無効化（フェーズ3） |
 | 掲示板 | `board.radius` | 512 | 64〜4096 | 掲示板に出す市場の水平距離（I章） |
 | 掲示板 | `board.maxMarkets` | 20 | 1〜100 | 掲示板に出す市場の最大数 |
@@ -141,16 +148,37 @@
 | 評判 | `reputation.hardQuestLevel` | 3 | 0〜5 | 【v0.29】★★★の依頼を納めるのに必要なレベル（0 で誰でも）（M章） |
 | 評判 | `reputation.specialBonusLevel` | 4 | 0〜5 | 【v0.29】評判の掘り出し物が見えるレベル（M章） |
 | 評判 | `reputation.specialBonusCount` | 1 | 0〜5 | 【v0.29】評判の掘り出し物の数（M章） |
-| 発展 | `development.*` | — | — | 【v0.36】村の発展の設定 39 項目（一覧は N-7。v0.50・v0.51 の建物の設定を含む）。設定画面の「村の発展」タブ |
+| 発展 | `development.*` | — | — | 【v0.36】村の発展の設定 51 項目（一覧は N-7。v0.50・v0.51・v0.74・v0.79 の建物の設定を含む）。設定画面の「村の発展」タブ |
 | 需要 | `demand.maxShortages` | 2 | 0〜10 | 1市場の不足品の最大数（0 で不足なし、K章） |
 | 需要 | `demand.durationDays` | 3.0 | 0.5〜30 | 不足品を選び直す間隔（ゲーム内日） |
 | 需要 | `demand.minMultiplier` / `demand.maxMultiplier` | 1.5 / 2.0 | 1〜5 | 不足品の基準価格に掛ける倍率の範囲 |
+| 需要 | `demand.fulfillCount` | 16 | 0〜1000 | 【v0.78】品不足を満たす数（K-2）。0 で満たせない |
+| 需要 | `demand.fulfillPointsRatio` | 1.0 | 0〜100 | 【v0.78】満たした時の発展度：B × 満たす数 × この値 |
+| 需要 | `demand.villagersEvery` | 3 | 0〜100 | 【v0.78】この回数満たすごとに村人が1人来る（空いたベッドがある時。0 で来ない） |
+| 需要 | `demand.vigorGain` / `demand.vigorLoss` | 10 / 5 | 0〜100 | 【v0.78】満たした時に上がる元気／満たされずに終わった品不足1つで下がる元気 |
+| 需要 | `demand.vigorPenalty` | 0.1 | 0〜1 | 【v0.78】元気 0 の時に発展度を減らす割合（元気 50 以上は減らない。0 で罰なし） |
+| 需要 | `demand.vigorPerPoint` | 0.05 | 0〜10 | 【v0.90】その市場での取引・依頼の納品で貯まる発展度1につき上がる元気（0 で上がらない） |
+| 需要 | `demand.vigorRecoverPerDay` | 2 | 0〜100 | 【v0.90】元気が 50 より低い時、1日に 50 へ向けて戻る量（0 で戻らない） |
 | 商会 | `rivals.enabled` | true | bool | 【v0.46】商会の動き（O章）。OFF で新しく始まらず、進んでいるものも効かない |
 | 商会 | `rivals.chancePerDay` | 0.5 | 0〜1 | 【v0.46】1日に新しい動きが始まる確率 |
 | 商会 | `rivals.maxActive` | 3 | 0〜20 | 【v0.46】同時に進む動きの最大数（全次元で） |
 | 商会 | `rivals.minDays` / `rivals.maxDays` | 2 / 4 | 1〜30 | 【v0.46】1件の期間（日） |
 | 商会 | `rivals.minImpact` / `rivals.maxImpact` | 0.15 / 0.35 | 0〜2 | 【v0.46】最終日に中心の市場の価格が ×(1+m)・÷(1+m) になる強さ m の範囲 |
 | 商会 | `rivals.nearRadius` / `rivals.farRadius` | 128 / 640 | 0〜100000 | 【v0.46】中心の市場から、全部効く距離・効かなくなる距離（ブロック） |
+| 天気 | `weather.enabled` | true | bool | 【v0.82】天気で相場が動く（U章）。OFF で雨続きの値下がりも雷雨の配達の上乗せも無い |
+| 天気 | `weather.rainDays` | 1.0 | 0.1〜3 | 【v0.82】今日と前の2日に降った雨の合計（日。1 ＝ 24,000 tick）がこれ以上で雨続きになる（U-1） |
+| 天気 | `weather.rainMultiplier` | 0.85 | 0.3〜1 | 【v0.82】雨続きの間、作物（`rain_goods`）の B に掛ける倍率（U-2） |
+| 天気 | `weather.stormRewardMultiplier` | 1.5 | 1〜5 | 【v0.82】雷雨の間にオーバーワールドの市場へ荷箱を届けた時の、輸送の報酬の倍率（保証金には掛けない。1 で上乗せなし、U-3） |
+| 天気 | `weather.notifyChat` | true | bool | 【v0.82】雨続きの始まり・終わり、雷雨の始まり（荷箱を持っている人だけ）をチャットで知らせる（U-4） |
+| 市場イベント | `events.enabled` | true | bool | 【v0.96】市場イベント（V章）。OFF で新しく起きず、進んでいるものも効かない |
+| 市場イベント | `events.priceUp` / `events.priceDown` | true / true | bool | 【v0.96】値上がり・値下がりのイベントをそれぞれ起こす。両方 OFF で何も起きない（`events start` のコマンドは別） |
+| 市場イベント | `events.forecast` | true | bool | 【v0.96】始まる前の日に、掲示板のニュースとチャットで予報を出す（イベントはいつも前の日に選ぶ。OFF でも始まる日は同じ） |
+| 市場イベント | `events.notifyChat` | true | bool | 【v0.96】予報と始まりを、中心の市場から `board.radius` 以内にいるプレイヤーへチャットで知らせる |
+| 市場イベント | `events.otherDimensions` | true | bool | 【v0.96】ネザー・エンドの市場も中心になれる。OFF でネザーだけのイベント（砦の崩落）は起きない |
+| 市場イベント | `events.chancePerDay` | 0.4 | 0〜1 | 【v0.96】1日に新しいイベントが選ばれる確率 |
+| 市場イベント | `events.maxActive` | 2 | 0〜20 | 【v0.96】同じ日に進むイベントの最大数（全次元で） |
+| 市場イベント | `events.nearRadius` / `events.farRadius` | 128 / 640 | 0〜100000 | 【v0.96】中心の市場から、全部効く距離・効かなくなる距離（ブロック）。同じ品のイベント・商会の動きを重ねない距離も `farRadius` |
+| 市場イベント | `events.strength` | 1.0 | 0〜2 | 【v0.96】イベントの倍率のずれ（m − 1）に掛ける強さ。0.5 で半分の効き |
 | 流行 | `trend.durationDays` | 5.0 | 0.5〜60 | 【v0.46】村の流行（P章）を選び直す間隔（ゲーム内日、市場ごとにずらす） |
 | 流行 | `trend.popularCount` / `trend.unpopularCount` | 1 / 1 | 0〜5 | 【v0.46】人気・不人気の商品グループの数（両方 0 で流行なし） |
 | 流行 | `trend.popularMin` / `trend.popularMax` | 1.15 / 1.30 | 1〜5 | 【v0.46】人気のグループの基準価格に掛ける倍率の範囲 |
@@ -159,11 +187,11 @@
 | 雇い人 | `staff.enabled` | true | bool | 【v0.48】雇い人（Q章）。OFF で雇えず、雇い人は止まる（所持金・品の受け取りと解雇はできる） |
 | 雇い人 | `staff.maxPerPlayer` | 3 | 0〜50 | 【v0.48】1人が同時に雇える人数（辞めた雇い人は数えない） |
 | 雇い人 | `staff.minReputationLevel` | 2 | 0〜5 | 【v0.48】雇うのに必要な、その市場での評判のレベル（M章。評判 OFF の時は条件なし） |
-| 雇い人 | `staff.carrierHireFee` / `staff.clerkHireFee` | 300 / 300 | 0〜1億 | 【v0.48、v0.48.1 で運び屋を 500→300】契約金（c）。番頭は最初の1日の給金を含む |
-| 雇い人 | `staff.carrierWagePerDay` / `staff.clerkWagePerDay` | 0 / 30 | 0〜1億 | 【v0.48、v0.48.1 で運び屋を 60→0】働いている日ごとの固定の給金（c、雇い人の所持金から） |
+| 雇い人 | `staff.carrierHireFee` / `staff.clerkHireFee` | 300 / 300 | 0〜1億 | 【v0.48、v0.48.1 で運び屋を 500→300】契約金（c）。固定の給金がある時は最初の1日の分を含む |
+| 雇い人 | `staff.carrierWagePerDay` / `staff.clerkWagePerDay` | 0 / 0 | 0〜1億 | 【v0.48、v0.48.1 で運び屋を 60→0、v0.83 で番頭を 30→0】働いている日ごとの固定の給金（c、雇い人の所持金から）。番頭の給金は v0.83 から売上の歩合（`staff.clerkCommission`） |
 | 雇い人 | `staff.carrierCommission` | 0.2 | 0〜1 | 【v0.48.1】運び屋の歩合：往復ごとの利益（売上 − 売った品の仕入れ値）のこの割合を払う。利益が無い往復は払わない |
-| 雇い人 | `staff.carrierSpreadMultiplier` | 0.5 | 0〜1 | 【v0.48.1】運び屋の問屋値：買値と売値の差（スプレッド）をこの倍率にした値段で取引する |
-| 雇い人 | `staff.carrierPriceImpact` | 0.25 | 0.05〜1 | 【v0.48.1】運び屋が1単位売り買いするごとに動く相場 X（プレイヤーは 1） |
+| 雇い人 | `staff.carrierSpreadMultiplier` | 0.6 | 0〜1 | 【v0.48.1、v0.83 で 0.5→0.6】運び屋の問屋値：買値と売値の差（スプレッド）をこの倍率にした値段で取引する |
+| 雇い人 | `staff.carrierPriceImpact` | 0.35 | 0.05〜1 | 【v0.48.1、v0.83 で 0.25→0.35】運び屋が1単位売り買いするごとに動く相場 X（プレイヤーは 1） |
 | 雇い人 | `staff.carrierCapacity` / `staff.clerkCapacity` | 64 / 640 | 1〜2304 / 1〜100000 | 【v0.48】運び屋が1回に運ぶ数・番頭が預かる数の上限（取引の単位） |
 | 雇い人 | `staff.carrierBlocksPerDay` | 2000 | 10〜100万 | 【v0.48】運び屋がゲーム内1日に進むブロック数 |
 | 雇い人 | `staff.carrierMaxDistance` | 2000 | 0〜100万 | 【v0.48】運び屋の行き先にできる距離（ネザーは8倍で測る） |
@@ -174,6 +202,12 @@
 | 雇い人 | `staff.quitChance` | 0 | 0〜1 | 【v0.48、v0.48.1 で 0.2 から変更】事故のあと運び屋が辞める確率（残りの荷も失う） |
 | 雇い人 | `staff.notifyChat` | true | bool | 【v0.48】事故・辞めた・給金不足・売り切れを雇った人のチャットで知らせる |
 | 雇い人 | `staff.carrierBackhaul` | true | bool | 【v0.54】運び屋の帰り荷：行き先で雇った市場で高く売れる品を自動で選んで仕入れ、戻ってから売る（Q-1） |
+| 雇い人 | `staff.clerkCommission` | 0.10 | 0〜1 | 【v0.83】番頭の給金：売るたびに売上のこの割合を取る（残りが所持金に入る）。商人組合の会館があると × `development.guildHallClerkWageMultiplier`（Q-2） |
+| 雇い人 | `staff.clerkPriceImpact` | 0.5 | 0.05〜1 | 【v0.83】番頭が1個売るごとに動く相場 X（プレイヤーは 1）。会館があるとさらに ÷ `development.guildHallClerkSpeedMultiplier`（Q-2） |
+| 雇い人 | `staff.carrierRoamChoices` | 4 | 1〜30 | 【v0.83】行き先を「毎回選ぶ」運び屋が、出かけるたびに比べる近くの市場の数（Q-1） |
+| 雇い人 | `staff.marketDailyUnits` | 2048 | 0〜100万 | 【v0.83】1つの市場で全員の雇い人が1日に売り買いできる数の合計（取引の単位）。超えると「混雑」で翌日まで待つ。0 で上限なし（Q-4） |
+| 雇い人 | `staff.noMarginNoticeDays` | 1.0 | 0〜30 | 【v0.83】品を決めた運び屋が、この日数のあいだ儲からないと一度知らせる。0 で知らせない（Q-1） |
+| 雇い人 | `staff.showEmployees` | true | bool | 【v0.83】番頭と雇った村にいる運び屋を、市場の近くに村人として立たせる（Q-6） |
 | 村人 | `villager.coinTrades` | true | bool | 村人から買う時の代金をコインにする（H章、14a） |
 | 村人 | `villager.wanderingTraderCoins` | true | bool | 【v0.21】行商人から買う時の代金もコインにする（`coinTrades` が ON の時だけ、14b） |
 | 村人 | `villager.minGoodsPriceMultiplier` | 1.4 | 0〜10 | 【v0.22】村人・行商人が商品と同じ品を売る時の代金の下限＝基準価格 × この値 × 個数（0 で無効、H-3・14c） |

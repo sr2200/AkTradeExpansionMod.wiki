@@ -56,7 +56,7 @@
 |---|---|
 | 日の数え方 | 市場の時計（`recovery.clock`）の `floor(時刻 ÷ 24000)`。0時（時刻が24000の倍数）に1日が始まる |
 | 始まる | 1日に1回、`rivals.chancePerDay`（0.5）の確率で1件始まる。同時に進むのは最大 `rivals.maxActive`（3）件 |
-| 中心の市場 | 対象になる商品を1つ以上扱うすべての市場（全次元）から等しい確率で選ぶ。同じ商品のキャンペーンが中心どうし `rivals.farRadius` 以内で進んでいる時は、その商品を候補から外す |
+| 中心の市場 | 対象になる商品を1つ以上扱う市場から等しい確率で選ぶ。【v0.82】候補は、**最近プレイヤーが触れた市場**の近く（同じ次元で `board.radius` 以内。触れた市場そのものも入る）の市場に絞る。そこに候補が無い時だけ、すべての市場（全次元）から選ぶ（広いワールドでもプレイヤーの近くで起きるように）。「最近触れた」は、交易画面を開いた・売買した・まとめて売った・掲示板を開いた時刻（市場の `last_visit`、市場の時計）の日が今日を含めて3日以内（`RivalService.RECENT_DAYS`、判定は `RivalMath.visitedLately`。時計を戻して先の日付になった時も入れる）。同じ商品のキャンペーンが中心どうし `rivals.farRadius` 以内で進んでいる時は、その商品を候補から外す |
 | 商品 | 中心の市場が扱う商品のうち、買える・売れる（`buy` と `sell` が true）、取引単位1、`auto_add` 無し、本日の掘り出し物でない、どれかの商会のグループに入っている商品から選ぶ |
 | 商会 | その商品を扱う商会から `weight` で選ぶ |
 | 向き | 買い集め（値上がり）・売りさばき（値下がり）が半々 |
@@ -92,7 +92,7 @@
 
 ### O-6. 保存・同期・設定・コマンド
 
-- 保存（F-1）：`ak_trade_expansion:markets` に `rival_day`・`next_campaign_id`・`campaigns`（`id`・`guild`・`goods`・`market`・`buying`・`start_day`・`end_day`・`impact`）。市場に `rival_day`。どれも省略可能（無ければ「まだ無い」）。
+- 保存（F-1）：`ak_trade_expansion:markets` に `rival_day`・`next_campaign_id`・`campaigns`（`id`・`guild`・`goods`・`market`・`buying`・`start_day`・`end_day`・`impact`）。市場に `rival_day`、【v0.82】`last_visit`（プレイヤーが最後に触れた時刻）。どれも省略可能（無ければ「まだ無い」）。
 - 同期（F-2）：`MarketSnapshotS2C` の商品ごとに、効いているキャンペーン（商会の名前・向き・あと何日）。`BoardS2C` にニュースの一覧。
 - 設定（G章）：`rivals.enabled`・`chancePerDay`・`maxActive`・`minDays`・`maxDays`・`minImpact`・`maxImpact`・`nearRadius`・`farRadius`。`enabled` を OFF にすると新しく始まらず、進んでいるものも効かせない。
 - コマンド：`/aktradeex rivals`（進んでいるキャンペーンの一覧）、`/aktradeex rivals start`（いちばん近い市場を中心に今すぐ1件始める。テスト用）、`/aktradeex rivals clear`（全部消す。押した X はそのまま戻っていく）。権限は管理コマンドと同じ。

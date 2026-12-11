@@ -71,8 +71,25 @@
 - サーバーの処理は `event/EventService`（選ぶ・写す・ニュース・知らせ）、保存する1件は `event/MarketEvent`。
 - 保存（F-1）：`ak_trade_expansion:markets` に `event_day`・`next_event_id`・`events`、市場に `event_multipliers`。パケット（F-2）：`MarketSnapshotS2C.GoodView` に `event`（イベントの ID・この市場の倍率・あと何日）、`BoardS2C` に `events`（ID・向き・予報か・品のアイコン・品の名前・中心の倍率・中心の名前と市場 ID・dx/dz・残りの日（予報は期間）・この市場も動くか）。
 - コマンド（管理者）：`/aktradeex events`（進んでいるイベントと予報の一覧）・`events start [<イベント>]`（いちばん近い市場を中心に今日から1件。イベントを省くと、その市場に合うものから選ぶ。`weight` と `events.priceUp`／`priceDown` は見ない。テスト用）・`events clear`（全部消して、市場の倍率も外す）。
-- 設定（G章、設定画面の「掲示板・依頼・需要」タブ）：`events.enabled`・`priceUp`・`priceDown`・`forecast`・`notifyChat`・`otherDimensions`・`chancePerDay`・`maxActive`・`nearRadius`・`farRadius`・`strength`（どれもサーバーの設定で、クライアントに同期しない。値段は B としてスナップショットで届く）。
+- 設定（G章、設定画面の「掲示板・依頼・需要」タブ）：`events.enabled`・`priceUp`・`priceDown`・`forecast`・`notifyChat`・`otherDimensions`・`chancePerDay`・`maxActive`・`nearRadius`・`farRadius`・`strength`・`requestChance`（v1.07、V-7）（どれもサーバーの設定で、クライアントに同期しない。値段は B としてスナップショットで届く）。
 - 検証：ゲーム内の自動テスト（チェックリスト 47章 `market_event`：1日目の 1/3 と3日目からの倍率・スナップショットの B・300 ブロック先の弱まり・終わった日と OFF・予報と始まりのチャット・掲示板のニュースの一覧・品不足と商会に選ばれない）。
+
+### V-7. イベントに合わせた依頼【v1.07 追加】
+
+「鉱山の事故で鉄が足りない。鉄を20個」のように、値上がりのイベントが届いている市場が、その品の依頼（J章）を出す。
+
+| 項目 | 内容 |
+|---|---|
+| 出す時 | 依頼の空いた枠を埋める時（J章の入れ替え）、ほかの依頼より先に1回だけ試す。今日進んでいる値上がりのイベント（m > 1）のうち、この市場での倍率（V-4）がいちばん大きいものを選び、`events.requestChance`（既定 0.5）の確率で出す。1つの市場に1件まで（イベントの依頼がもうあれば出さない）。値下がりのイベント・予報の間・終わったイベントでは出さない |
+| 品 | そのイベントの品のうち、この市場で倍率が 1 より大きく、依頼にできる品（J章と同じ：取引単位1・`auto_add` なし・付加情報なし）で、同じ品の依頼がまだ無く、**この市場がプレイヤーに売っていない品**（ここで買って納めるだけで儲からないように。J章の「優先」と違い、売っている品は出さない） |
+| 数・報酬 | 数は J章と同じ（1〜T）。報酬は J章の式の B に、イベントの倍率を入れたもの（`QuestService.requestPrice`）。★も同じ式 |
+| 期限 | ふつうの期限（`quest.durationDays`）か、イベントの最後の日の終わりの早い方 |
+| 表示 | 依頼タブの行の文字を橙色にし、マウスを乗せると「【鉱山の事故】で品不足」。選ぶと右の数の下にも同じ文 |
+| 保存・通信 | 依頼（F-1 の `requests`）に省略可能な項目 `event`（イベントの ID）。スナップショットの依頼（`Request` のまま）にも入る |
+| 設定 | `events.requestChance`（0〜1、0 で出さない。G章） |
+
+- 乱数は値上がりのイベントの品がある時だけ引くので、イベントが無い時の依頼の選ばれ方は前と変わらない。
+- 実装：`QuestService.createForEvent`・`requestPrice`。検証：チェックリスト 49章 `event_request`。
 
 ---
 

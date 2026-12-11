@@ -29,6 +29,7 @@ MarketRegistry
 - 【v0.48】雇い人（Q章）も同じ `ak_trade_expansion:markets` に持つ：`next_employee_id`・`employees`（項目は Q-4）。どれも省略可能。
 - 【v0.62】`clock_offset`：市場の時計のずれ（tick、B-3。省略時 0）。
 - 【v0.74】`signposts`：交易路の道標（次元 `dimension`・座標 `pos` の一覧、C-5。省略時は無し）。
+- 【v1.04】`railways`：鉄道（次元 `dimension`・市場 `market_a`・`market_b`・最後に走った市場の時刻 `last_run` の一覧、C-6。省略時は無し）。トロッコには `ak_trade_expansion:rail_departure`（最後に通った駅の市場 `market`・ゲームの時刻 `game_time`）を Fabric のデータアタッチメントで保存する。
 - 【v0.66 で整理】上の図より後に足した市場の項目（どれも省略可能で、`schema_version` は 2 のまま）：`measured_level`（N-3）、`shelved`（D-4）、`specials`・`special_day`（D-5）、`reputation`・`bonus_specials`（M章）、`development`・`development_since`・`contributors`・`facilities`・`facility_donations`・`markers`（N-7）、`trends`・`trend_period`（P章）、`rival_day`（O-6）、`rerolls`（D-1、v0.77。`market reroll` の回数）。ワールド全体の項目：`rival_day`・`next_campaign_id`・`campaigns`（O-6）、`next_employee_id`・`employees`（Q-4）、`clock_offset`。保存の往復は `MarketCodecTest` で確かめる。
 - 書き込み：取引時に `setDirty()`。保存はバニラの自動保存に任せる。
 - 【v0.9】銀行口座は別の SavedData `ak_trade_expansion:bank`（サーバー全体に1つ）：`accounts: Map<UUID, Account>`、`Account { balance: long, cardNumber: int }`。財布の残高はアイテム側（データコンポーネント）に持つので、保存データには入らない。
@@ -57,10 +58,10 @@ MarketRegistry
 | `WalletWithdrawC2S` | C→S | どちらの手か, コイン種, 枚数 | 財布の画面で取り出す | 実装済 |
 | `VillagerPricesS2C` | S→C | 村人の取引画面のID, 取引ごとのコインの代金（コイン化しない取引は -1） | 村人・行商人の取引一覧を送る時（v0.20、段階14a、H-3） | 実装済 |
 | `ConfigSyncS2C` | S→C | G章「クライアントに同期する値」（v0.11：財布の容量・銀行タブの市場レベル・カード手数料も。v0.29.1：預金の利率と上限も。v0.59：両替の手数料も。v0.62：市場の時計のずれも） | ログイン時／`/aktradeex reload` 時／`/aktradeex clock advance` 時 | 実装済 |
-| `BoardRequestC2S` / `BoardS2C` | C→S / S→C | 市場ID ／ 近くの市場ごとの（ID・表示名「名前（レベル名）」（v0.15、C-4）・相対座標 dx/dz（方角と距離はクライアントで計算）・中心座標（v0.34、地図への登録用）・商品の価格と在庫・不足の印・お買い得の割合（v0.24、今いる市場と比べて安く買える％・高く売れる％））・実際に使った半径（v0.59、`board.radius` × 酒場の倍率。市場が無い時の案内に出す） | 掲示板タブを開いた時 | 実装済（段階13） |
+| `BoardRequestC2S` / `BoardS2C` | C→S / S→C | 市場ID ／ 近くの市場ごとの（ID・表示名「名前（レベル名）」（v0.15、C-4）・相対座標 dx/dz（方角と距離はクライアントで計算）・中心座標（v0.34、地図への登録用）・商品の価格と在庫・不足の印・お買い得の割合（v0.24、今いる市場と比べて安く買える％・高く売れる％）・交易路（v1.07、省略可能：鉄道か・連動の割合・あと何日・弱まっているか））・実際に使った半径（v0.59、`board.radius` × 酒場の倍率。市場が無い時の案内に出す） | 掲示板タブを開いた時 | 実装済（段階13） |
 | `TradableItemsS2C`（v0.47） | S→C | 市場で扱う品の ID の一覧（どれかの商品定義が買う・売る品） | 参加した時・データパックの再読み込みの後・`/aktradeex reload` の後 | 実装済（I章） |
 | `PriceLookupC2S` / `PriceLookupS2C`（v0.47） | C→S / S→C | 品の ID ／ 品の ID・半径（`board.radius`）・市場ごとの（ID・表示名・距離・プレイヤーからの dx/dz・単位・買値・売値（-1 は不可）・在庫・品不足の印）。近い順に最大5つの市場 | レシピ表示 Mod の「市場の相場」のページを表示している間（5秒ごと） | 実装済（I章） |
-| `StaffRequestC2S` / `StaffS2C`（v0.48） | C→S / S→C | 市場ID・操作（一覧・行き先・雇う・設定・休ませる・お金と品の出し入れ・解雇）・雇い人の番号・品・行き先・数・買値の上限・売値の下限・金額・カード払い ／ 操作の結果・雇う条件と費用・自分の雇い人の一覧（様子・所持金・荷・合計・最近のできごと）・ここで雇える品・行き先の一覧（名前・方角・距離・今の売値）。行き先と雇い人ごとに、港による移動時間の倍率と見張り塔による事故の確率の倍率（v0.59、目安の表示に使う。移動時間は `StaffMath.travelTicks` をサーバーと共通で使う）。【v0.79】学舎のある市場では、品を決めた運び屋の行き先ごとに学舎の見立て `Outlook`（その品の品不足・流行・商会の動きと残り日数、N-4） | 「雇い人」タブを開いた時・開いている間5秒ごと・操作した時 | 実装済（Q章） |
+| `StaffRequestC2S` / `StaffS2C`（v0.48） | C→S / S→C | 市場ID・操作（一覧・行き先・雇う・設定・休ませる・お金と品の出し入れ・解雇）・雇い人の番号・品・行き先・数・買値の上限・売値の下限・金額・カード払い ／ 操作の結果・雇う条件と費用・自分の雇い人の一覧（様子・所持金・荷・合計・最近のできごと）・ここで雇える品・行き先の一覧（名前・方角・距離・今の売値）。行き先と雇い人ごとに、港による移動時間の倍率と見張り塔による事故の確率の倍率（v0.59、目安の表示に使う。移動時間は `StaffMath.travelTicks` をサーバーと共通で使う）。【v0.79】学舎のある市場では、品を決めた運び屋の行き先ごとに学舎の見立て `Outlook`（その品の品不足・流行・商会の動きと残り日数、N-4。【v1.05】市場イベントの名前・倍率・残り日数も、V-5） | 「雇い人」タブを開いた時・開いている間5秒ごと・操作した時 | 実装済（Q章） |
 | `QuestDeliverC2S` / `QuestResultS2C` | C→S / S→C | 市場ID, 依頼の番号, カード払いか ／ 結果コード, 種類（納品・荷箱の受け取り・荷箱の届け、v0.35）, 金額（報酬・払った保証金・受け取った報酬＋保証金）, 届けた荷箱の数 | 依頼タブの「納品する」 | 実装済（段階13） |
 | `QuestAcceptC2S` | C→S | 市場ID, 依頼の番号, カード払いか（v0.35） | 「依頼を受ける」（v0.29、J章・M章）。輸送依頼では「荷箱を受け取る」（保証金を払う、v0.35、J-2）。結果は輸送依頼の時だけ `QuestResultS2C` で返す | 実装済 |
 | `CargoDeliverC2S` | C→S | 市場ID, カード払いか | 依頼タブの「荷箱を届ける」（v0.35、J-2）。インベントリにあるこの市場あての荷箱をすべて届ける。結果は `QuestResultS2C` | 実装済 |

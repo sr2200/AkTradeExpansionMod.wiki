@@ -6,6 +6,8 @@
 
 使う側の Mod は、この Mod を compileOnly で依存し、入っている時だけ（`FabricLoader.isModLoaded("ak_trade_expansion")`、またはこの Mod 用の entrypoint から）API のクラスを読み込む。こうすると、この Mod が無くても動く。
 
+**1.0 からの約束（v1.19 で決めた）**：パッケージ `com.akf.tradeexpansion.api` にある公開のクラス・メソッド・イベント・レコード（S-1〜S-3・S-7〜S-9、データでの拡張の形 S-4）はすべて約束する。1.x の間は消さず、引数や意味を変えない（足すのはよい。足したものには javadoc に `@since` を書く）。変える時は大の版上げ（2.0）にする。`api` の外のクラスは約束しない（ほかの Mod は使わない）。
+
 ### S-1. イベント（`TradeExpansionEvents`）
 
 Fabric API の `Event` で作る。どれもサーバーのスレッドで、変更が終わった後に呼ぶ。
@@ -148,6 +150,31 @@ RequestProvider.register(Identifier.parse("ak_garden:flower"), new RequestProvid
 | 交易画面 | 依頼タブの一覧と右パネルに、題・絵・数を出す。「持っている数」は `accepts` で数える。絵のアイテムの上のツールチップは題 |
 
 - 輸送依頼（J-2）・品不足（K章）・雇い人（Q章）には使わない。
+
+### S-9. 建物の見た目（`FacilityLook`、v1.13）
+
+村の建物（N章）を、ほかの Mod の品の見た目で建てられるようにする（遊び方は N-13）。
+
+```java
+// 共通の初期化（ModInitializer）で。クライアントもボタンの説明に accepts を使う
+FacilityLook.register(Identifier.parse("ak_blueprints:blueprint"), new FacilityLook() {
+	public boolean accepts(ItemStack stack) { return /* 設計図か */; }
+	public Optional<Component> refuse(MinecraftServer server, TradeExpansionApi.MarketInfo market, Identifier kind, ItemStack stack) {
+		return /* 使えない理由、使えるなら空 */;
+	}
+	public Optional<CompoundTag> save(ItemStack stack) { return /* 建物と一緒に保存するもの */; }
+	public Optional<StructureTemplate> template(MinecraftServer server, CompoundTag data) { return /* 構造物 */; }
+});
+```
+
+| 決まり | 内容 |
+|---|---|
+| 登録 | `FacilityLook.register(id, look)`。ID 1つに1つ（もう一度登録したら置き換え、ログに警告）。共通のコード（`src/main`）で登録する |
+| `accepts` | 品がこの見た目の品か。サーバーとクライアントの両方で呼ぶので、速く・副作用なく |
+| `refuse` | サーバー。その市場・その建物の種類（`kind`）に使えない理由。空なら使える |
+| `save` | サーバー。建物と一緒に保存する NBT。空なら使えない |
+| `template` | サーバー。保存した NBT から構造物を作る。同梱の建物と同じく北向き（正面が `z = 0`、扉が `x = 幅 / 2`）。作れない時（データが消えた）は空。答えは 16 個まで覚えておき、データパックを読み直した時に忘れる |
+| 例外 | 見た目が例外を投げたら、その品は使えない（ログに警告）。完成の時に作れなければ、同梱の見た目で建てる |
 
 ---
 

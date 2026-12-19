@@ -19,7 +19,7 @@
 
 | キー | クライアントでの用途 |
 |---|---|
-| `currency.ratios` | 所持金の計算、コインのツールチップ |
+| コインの比率（ワールドの `currency_ratios`、E-4） | 所持金の計算、コインのツールチップ |
 | `currency.sneakUseExchange` | ツールチップの案内表示、使用時の判定 |
 | `recovery.restockMultiplier` / `recovery.clock` | 時間回復の計算（プレビュー額・入荷までの時間）。時計の種類が違うと経過時間がずれる。半減期 H と消費量 c は v0.14.1 から商品ごとに解決してスナップショットで送る（`recovery.halfLifeDays` も同期は続けている） |
 | `trade.maxPerTransaction` | 数量の上限・「最大」ボタン |
@@ -38,13 +38,10 @@
 
 | カテゴリ | キー | 既定値 | 範囲 | 説明 |
 |---|---|---|---|---|
-| 通貨 | `currency.ratios` | `[10,10,10,10]` | 各 2〜100 | 銅→鉄→金→ダイヤ→ネザライト |
-| 通貨 | `currency.ratioLocked` | true | bool | ワールド作成後の比率変更を拒否 |
 | 通貨 | `currency.allowMinting` | true | bool | ブロック→コインの鋳造（銅貨・鉄貨のみ、E-2） |
 | 通貨 | `currency.allowIronMinting` | false | bool | 【v0.27.3】鉄ブロック→鉄貨の鋳造。アイアンゴーレムトラップ対策で既定 OFF。`allowMinting` も ON の時だけ有効（E-2） |
 | 通貨 | `currency.changeOwnerOnly` | false | bool | 【v0.29】インベントリに入りきらずに落ちたお釣りを、取引した本人だけが拾える（E-3、Q16） |
-| 通貨 | `currency.emeraldCoinFixedPrice` | true | bool | 【v0.30】エメラルド貨の値段を固定（売っても下がらず、どの市場でも 10枚で 4c。E-5） |
-| 通貨 | `currency.emeraldCoinUnlimited` | true | bool | 【v0.30】エメラルド貨をいくらでも売れる（買取停止にならない。E-5） |
+| 通貨 | `currency.emeraldCoinFixedPrice` | true | bool | 【v0.30】エメラルド貨の値段を固定し（売っても下がらず、どの市場でも 10枚で 4c）、いくらでも売れる（買取停止にならない。E-5。v1.19 で `emeraldCoinUnlimited` をまとめた） |
 | 通貨 | `currency.exchangeFee` | 0.0 | 0〜0.5 | 両替手数料 |
 | 通貨 | `currency.startingMoney` | 240 | 0〜1e9 | 【v0.31 で実装】初回支給（c）。既定はパン10個分（E-2） |
 | 通貨 | `currency.mobDropCoins` | true | bool | 敵モブがコインを落とす（E-2。v0.5 で宝箱の `currency.lootTableCoins` から置き換え） |
@@ -75,6 +72,7 @@
 | 距離 | `route.signpostSpacing` | 64 | 16〜256 | 【v0.74】同じ道になる道標どうしの距離（水平） |
 | 距離 | `route.roadWeight` | 0.5 | 0〜1 | 【v0.74】交易路でつながった市場の波及の重みの最小値 |
 | 距離 | `route.maxRoutesPerMarket` | 4 | 0〜16 | 【v0.74】1つの市場の交易路の数（短い順に残す。0 で交易路なし）。【v1.04】鉄道も数える（鉄道を先に残す） |
+| 距離 | `route.signpostHintRange` | 128 | 0〜1024 | 【v1.10】道標を手に持った時に、いちばん近い道標までの距離を出す範囲（水平。0 で出さない、C-5） |
 | 距離 | `route.railWeight` | 0.85 | 0〜1 | 【v1.04】鉄道（C-6）でつながった市場の波及の重みの最小値 |
 | 距離 | `route.railFadeDays` | 7 | 0〜365 | 【v1.04】最後に走ってから鉄道が弱まり始めるまでの日数 |
 | 距離 | `route.railExpireDays` | 14 | 1〜365 | 【v1.04】最後に走ってから鉄道が無くなるまでの日数 |
@@ -152,7 +150,7 @@
 | 評判 | `reputation.hardQuestLevel` | 3 | 0〜5 | 【v0.29】★★★の依頼を納めるのに必要なレベル（0 で誰でも）（M章） |
 | 評判 | `reputation.specialBonusLevel` | 4 | 0〜5 | 【v0.29】評判の掘り出し物が見えるレベル（M章） |
 | 評判 | `reputation.specialBonusCount` | 1 | 0〜5 | 【v0.29】評判の掘り出し物の数（M章） |
-| 発展 | `development.*` | — | — | 【v0.36】村の発展の設定 51 項目（一覧は N-7。v0.50・v0.51・v0.74・v0.79 の建物の設定を含む）。設定画面の「村の発展」タブ |
+| 発展 | `development.*` | — | — | 【v0.36】村の発展の設定 57 項目（一覧は N-7。v0.50・v0.51・v0.74・v0.79 の建物の設定と、v0.86 の建物の段階の設定を含む）。設定画面の「村の発展」タブ |
 | 需要 | `demand.maxShortages` | 2 | 0〜10 | 1市場の不足品の最大数（0 で不足なし、K章） |
 | 需要 | `demand.durationDays` | 3.0 | 0.5〜30 | 不足品を選び直す間隔（ゲーム内日） |
 | 需要 | `demand.minMultiplier` / `demand.maxMultiplier` | 1.5 / 2.0 | 1〜5 | 不足品の基準価格に掛ける倍率の範囲 |
@@ -174,6 +172,46 @@
 | 天気 | `weather.rainMultiplier` | 0.85 | 0.3〜1 | 【v0.82】雨続きの間、作物（`rain_goods`）の B に掛ける倍率（U-2） |
 | 天気 | `weather.stormRewardMultiplier` | 1.5 | 1〜5 | 【v0.82】雷雨の間にオーバーワールドの市場へ荷箱を届けた時の、輸送の報酬の倍率（保証金には掛けない。1 で上乗せなし、U-3） |
 | 天気 | `weather.notifyChat` | true | bool | 【v0.82】雨続きの始まり・終わり、雷雨の始まり（荷箱を持っている人だけ）をチャットで知らせる（U-4） |
+| 荷物と乗合馬車 | `freight.waybill` | true | bool | 【v1.08】送り状（C-7）：チェスト付きトロッコが駅で荷箱を届け、行き先で品を売る |
+| 荷物と乗合馬車 | `freight.sellFee` | 0.05 | 0〜0.5 | 【v1.08】送り状のトロッコが品を売った時に代金から引く割合 |
+| 荷物と乗合馬車 | `freight.coach` | true | bool | 【v1.08】乗合馬車（C-8） |
+| 荷物と乗合馬車 | `freight.coachBaseFare` | 20 | 0〜1,000,000 | 【v1.08】1回ごとの運賃（c） |
+| 荷物と乗合馬車 | `freight.coachFarePer100Blocks` | 10 | 0〜10,000 | 【v1.08】市場の中心どうしの距離 100 ブロックごとに足す運賃（c） |
+| 荷物と乗合馬車 | `freight.coachRailMultiplier` | 0.5 | 0〜1 | 【v1.08】鉄道でつながった市場へ行く時の距離の運賃の倍率 |
+| 荷物と乗合馬車 | `freight.coachCargoRate` | 0.1 | 0〜1 | 【v1.08】持っている商品の値段のうち運賃に足す割合 |
+| 荷物と乗合馬車 | `freight.coachCooldownSeconds` | 10 | 0〜3600 | 【v1.08】乗ってから次に乗れるまでの秒数 |
+| 商人の位と名産品 | `merchant.ranks` | true | bool | 【v1.09】商人の位と特典（W-1） |
+| 商人の位と名産品 | `merchant.rankRequirementMultiplier` | 1.0 | 0.01〜100 | 【v1.09】位の条件（取引高・依頼・市場・図鑑）すべてに掛ける倍率 |
+| 商人の位と名産品 | `merchant.cargoRewardBonus` | 0.1 | 0〜10 | 【v1.09】行商人から：荷箱を届けた報酬に足す割合 |
+| 商人の位と名産品 | `merchant.extraStaff` | 1 | 0〜50 | 【v1.09】商人から：雇い人の上限に足す人数 |
+| 商人の位と名産品 | `merchant.requestRewardBonus` | 0.1 | 0〜10 | 【v1.09】豪商から：納品依頼の報酬に足す割合 |
+| 商人の位と名産品 | `merchant.interestCapMultiplier` | 1.5 | 1〜100 | 【v1.09】大商人：利息がつく残高の上限の倍率 |
+| 商人の位と名産品 | `merchant.specialtyBonusPer1000` | 0.3 | 0〜10 | 【v1.09】名産品を産地から 1,000 ブロック離れた市場で売る時に値段に足す割合（W-3） |
+| 商人の位と名産品 | `merchant.specialtyMaxMultiplier` | 2.0 | 1〜10 | 【v1.09】名産品の距離の倍率の上限 |
+| 宝くじ | `lottery.enabled` | true | bool | 【v1.17】宝くじ（X章）。OFF で銀行タブに出ず、買えない（持っている券の引き換えとスクラッチは使える） |
+| 宝くじ | `lottery.ticketPrice` | 100 | 1〜1,000,000 | 【v1.17】定期くじ1枚の値段（c） |
+| 宝くじ | `lottery.scratchPrice` | 100 | 1〜1,000,000 | 【v1.17】スクラッチ1枚の値段（c） |
+| 宝くじ | `lottery.payoutRate` | 0.5 | 0.05〜1 | 【v1.17】売上のうち賞金に回す割合（定期くじの賞金と積み立て、スクラッチの賞金がこれに比例する） |
+| 宝くじ | `lottery.drawIntervalDays` | 7 | 1〜100 | 【v1.17】定期くじの抽選の間隔（日） |
+| 宝くじ | `lottery.jackpotSeed` | 10000 | 0〜100,000,000 | 【v1.17】定期くじの1等の賞金の最初の額（c）。1等が出た後もここから積み直す |
+| 商会の株 | `stocks.enabled` | true | bool | 【v1.18】商会の株（Y章）。OFF で銀行タブの「株」が出ず買えない（持っている株は売れる）。`rivals.enabled` が OFF の時も同じ |
+| 商会の株 | `stocks.initialPrice` | 100 | 1〜1,000,000 | 【v1.18】株価の最初の値段（c）。株価はこの 0.1〜10 倍に収まる |
+| 商会の株 | `stocks.tradeFee` | 0.02 | 0〜0.5 | 【v1.18】売り買いのたびの手数料の割合 |
+| 商会の株 | `stocks.maxSharesPerGuild` | 100 | 1〜100,000 | 【v1.18】1人が1つの商会の株を持てる数 |
+| 商会の株 | `stocks.campaignSensitivity` | 1.0 | 0〜10 | 【v1.18】商会の動きの成績を株価に効かせる強さ |
+| 商会の株 | `stocks.maxCampaignMove` | 0.3 | 0〜2 | 【v1.18】1つの動きの成績の上限（対数。0.3 で株価が約 ±30% まで） |
+| 商会の株 | `stocks.dailyVolatility` | 0.02 | 0〜0.5 | 【v1.18】毎日の株価のゆらぎ（対数の標準偏差） |
+| 商会の株 | `stocks.eventSensitivity` | 1.0 | 0〜10 | 【v1.24】市場イベントの定義の `stocks` を株価に効かせる強さ（Y-4。0 で効かない） |
+| 商会の株 | `stocks.volumeSensitivity` | 0.05 | 0〜1 | 【v1.24】取引高がふだんより多い・少ない日に株価が動く最大の大きさ（Y-5。対数。0.05 で1日に約 ±5% まで、0 で動かない） |
+| 村の住人 | `residents.enabled` | true | bool | 【v1.25】市場にやって来た村人（宿屋・品不足）に名前を付けて住人として覚え、来た時に知らせる（Z-1）。OFF で名前を付けず、引っ越しもしない（覚えた住人はそのまま） |
+| 村の住人 | `residents.moving` | true | bool | 【v1.25】名前の付いた住人が、にぎやかな村へ引っ越す（Z-2） |
+| 村の住人 | `residents.moveChancePerDay` | 0.25 | 0〜1 | 【v1.25】1日に、世界のどこかで住人が1人引っ越す確率（Z-2） |
+| 村の住人 | `residents.moveRadius` | 512 | 64〜10,000 | 【v1.25】引っ越し先の市場までの最大の距離（市場の中心どうしの水平距離、Z-2） |
+| 村の住人 | `residents.friendship` | true | bool | 【v1.25】なじみの村人（Z-3）：住人に好きな品を渡して仲良くなる。OFF でしゃがんで右クリックは今までどおり（取引画面）、ごほうびも無し |
+| 村の住人 | `residents.giftPoints` | 10 | 0〜100 | 【v1.25】好きな品を1回渡した時・頼みごとを1回届けた時の仲の点（Z-3） |
+| 村の住人 | `residents.friendshipHalfLifeDays` | 30 | 0〜1000 | 【v1.25】仲の点が半分に減る日数（0 で減らない、Z-3） |
+| 村の住人 | `residents.tradeDiscountPerLevel` | 0.05 | 0〜0.3 | 【v1.25】仲の段階1つにつき、その住人との取引（コインの値段）が安くなる割合（市場の商品は除く、Z-3） |
+| 村の住人 | `residents.stallBonusPerLevel` | 0.01 | 0〜0.1 | 【v1.25】仲の段階1つにつき、その住人の市場で評判の値引き（M）に足す割合（Z-3） |
 | 市場イベント | `events.enabled` | true | bool | 【v0.96】市場イベント（V章）。OFF で新しく起きず、進んでいるものも効かない |
 | 市場イベント | `events.priceUp` / `events.priceDown` | true / true | bool | 【v0.96】値上がり・値下がりのイベントをそれぞれ起こす。両方 OFF で何も起きない（`events start` のコマンドは別） |
 | 市場イベント | `events.forecast` | true | bool | 【v0.96】始まる前の日に、掲示板のニュースとチャットで予報を出す（イベントはいつも前の日に選ぶ。OFF でも始まる日は同じ） |
@@ -212,10 +250,13 @@
 | 雇い人 | `staff.carrierRoamChoices` | 4 | 1〜30 | 【v0.83】行き先を「毎回選ぶ」運び屋が、出かけるたびに比べる近くの市場の数（Q-1） |
 | 雇い人 | `staff.marketDailyUnits` | 2048 | 0〜100万 | 【v0.83】1つの市場で全員の雇い人が1日に売り買いできる数の合計（取引の単位）。超えると「混雑」で翌日まで待つ。0 で上限なし（Q-4） |
 | 雇い人 | `staff.noMarginNoticeDays` | 1.0 | 0〜30 | 【v0.83】品を決めた運び屋が、この日数のあいだ儲からないと一度知らせる。0 で知らせない（Q-1） |
+| 雇い人 | `staff.clerkOrders` | 3 | 0〜10 | 【v1.11】番頭1人が受けられる本日の掘り出し物の注文の数。0 で注文できない（Q-2） |
 | 雇い人 | `staff.showEmployees` | true | bool | 【v0.83】番頭と雇った村にいる運び屋を、市場の近くに村人として立たせる（Q-6） |
 | 村人 | `villager.coinTrades` | true | bool | 村人から買う時の代金をコインにする（H章、14a） |
 | 村人 | `villager.wanderingTraderCoins` | true | bool | 【v0.21】行商人から買う時の代金もコインにする（`coinTrades` が ON の時だけ、14b） |
 | 村人 | `villager.minGoodsPriceMultiplier` | 1.4 | 0〜10 | 【v0.22】村人・行商人が商品と同じ品を売る時の代金の下限＝基準価格 × この値 × 個数（0 で無効、H-3・14c） |
+| 村人 | `villager.emeraldMultiplier` | 10 | 1〜64 | 【v1.16】村人・行商人にエメラルドで払う時の数＝バニラのエメラルドの数 × この値（H-3、Q62）。コインの代金は変わらない |
+| 村人 | `villager.acceptEmeralds` | true | bool | 【v1.15】コインで取引する村人・行商人にも、支払い欄に置いたエメラルドで払えるようにする（市場の商品と同じ品はコインだけ。H-3、Q61） |
 | 村人 | `villager.emeraldPrice` | 30 | 1〜10000 | エメラルド1個を何cとして換算するか（H-2、今後調整） |
 | 表示 | `client.showDebugTooltip` | false | bool | 【v0.29 で実装】交易画面のツールチップに基準価格・今の倍率・在庫・回復予測を出す（A-4）。クライアント側の設定（各クライアントの同名ファイルから読み、サーバーからは同期しない） |
 | 表示 | `client.balancePosition` | `INVENTORY_RIGHT` | `INVENTORY_RIGHT` / `BELOW_SELL_SLOT` / `TOP_RIGHT` | 【v0.14.3】交易画面の所持金の表示位置（A-4）。クライアント側の設定で、マルチプレイ中でも変更できる |

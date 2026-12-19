@@ -130,6 +130,8 @@ n は最大でもインベントリ分（2,304個）なのでループで十分�
 | `NO_CARGO` | この市場あての荷箱を持っていない（v0.35、J-2） |
 | `CARGO_EXPIRED` | この市場あての荷箱が、どれも期限切れ（v0.35、J-2） |
 | `MARKET_GONE` | 開いている画面の市場が `market delete` で消された（v0.77。「この市場はなくなりました」）。画面の市場 ID と同じで、その市場が無い時だけ。ほかの市場 ID で無い市場は `INVALID_REQUEST` |
+| `CARRYING_CARGO`・`COOLDOWN`・`NO_ARRIVAL`・`RIDING` | 【v1.08】乗合馬車（C-8）：荷箱を持っている／乗ったばかり／行き先の駅に降りられる場所がない／乗り物に乗っている |
+| `LOOK_REFUSED` | 【v1.13】ほかの Mod の見た目（N-13）：手に持った品の見た目が使えない（見た目の Mod が断った・大きすぎる・作れない）。理由はチャットに出す |
 
 検証の順序：（`MARKET_GONE`）→ `INVALID_REQUEST` → `TOO_FAR` → `CREATIVE_NOT_ALLOWED` → `CARD_INVALID` → `NOT_AVAILABLE` →（遅延回復）→ 在庫系（`INSUFFICIENT_STOCK` / `STOCK_FULL`）→ `PRICE_CHANGED` → 所持系（`INSUFFICIENT_FUNDS` / `INVENTORY_FULL` / `INSUFFICIENT_ITEMS`）。
 

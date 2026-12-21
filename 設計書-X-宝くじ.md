@@ -41,11 +41,19 @@
 
 ### X-4. 保存・通信
 
-- 保存データ `ak_trade_expansion:lottery`（`lottery/LotteryData`、サーバー全体）：`round`（今売っている回）、`next_draw_day`、`jackpot`（1等の積み立て）、`sold`（今の回に売れた枚数）、`counts`（今の回の番号ごとの枚数。1等の本数を数えるため）、`history`（抽選した回ごとの `round`・`number`・`prize1`・`prize2`・`prize3`・`winners`）。
+- 保存データ `ak_trade_expansion:lottery`（`lottery/LotteryData`、サーバー全体）：`round`（今売っている回）、`next_draw_day`、`jackpot`（1等の積み立て）、`sold`（今の回に売れた枚数）、`counts`（今の回の番号ごとの枚数。1等の本数を数えるため）、`history`（抽選した回ごとの `round`・`number`・`prize1`・`prize2`・`prize3`・`winners`、【v1.33】`day`（抽選した日。日報 X-5 のため。無い時は分からない扱い））。
 - 通信：`LotteryS2C`（宝くじが ON か、2種類の値段、今の回・抽選まであと何日・1等の積み立て・2等と3等の賞金・スクラッチの4つの賞金・前の回の当選番号と1等の賞金と本数）を、交易画面を開いた時と銀行タブで操作した後に送る。宝くじの設定はクライアントに同期しない（このパケットで送る）。買う操作は `BankRequestC2S` の `BUY_TICKET`・`BUY_SCRATCH`（`amount` が枚数、1〜10）。
 - 宝くじは帳簿（T-1）の売上・仕入れ・利益に入れない（銀行の出し入れと同じ）。
 - 実装：`lottery/LotteryService`（買う・抽選・引き換え・削る）、`lottery/LotteryData`、`core/LotteryMath`（等級・賞金・積み立て・抽選の日）、`item/LotteryTicketItem`・`item/ScratchCardItem`。テクスチャは `tools/icon/genlottery.js`。
 - 設定（G章、設定画面の「銀行」タブ）：`lottery.enabled`・`ticketPrice`・`scratchPrice`・`payoutRate`・`drawIntervalDays`・`jackpotSeed`。
+
+### X-5. 進捗・日報【v1.33 追加】
+
+| 項目 | 内容 |
+|---|---|
+| 進捗（R章） | 「夢を買う」（定期くじかスクラッチを買う、出来事 `lottery_bought`）、「当たり！」（券の引き換えかスクラッチで賞金をもらう、`lottery_won`）、「大当たり」（定期くじかスクラッチの1等、`lottery_first_prize`。隠し進捗・挑戦） |
+| 朝の日報（T-2） | 持っている券の回の抽選が前の日報の後にあれば、「宝くじ 第3回の当選番号 427」の行（当たったかは出さない） |
+| 保存 | 抽選の記録に、抽選した日 `day` を足した（省略可能。v1.32 までに抽選した回は日報に出ない） |
 
 ---
 

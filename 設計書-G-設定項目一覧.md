@@ -29,6 +29,7 @@
 | `bank.minMarketLevel` | 銀行タブを出すか |
 | `bank.cardFee` / `bank.cardTransactionFee` | カード発行ボタンの表示・カード払いの最大数量 |
 | `bank.interestRatePerDay` / `bank.interestMaxBalance` | 銀行タブの利率の表示（v0.29.1） |
+| `bank.ancientCoinPrice` | 銀行タブの古い金貨の換金ボタン（v1.42） |
 | `currency.exchangeFee` | 両替タブの手数料の表示（v0.59） |
 | 時計のずれ（設定ではない） | 【v0.62】市場の時計（B-3）。`/aktradeex clock advance` の後は全員に送り直す。依頼・建設・雇い人の残り時間、プレビューの時間による回復に使う |
 
@@ -115,6 +116,7 @@
 | 銀行 | `bank.minMarketLevel` | 3 | 1〜5 | 銀行タブが出る市場レベル（E-7） |
 | 銀行 | `bank.interestRatePerDay` | 0.0003 | 0〜0.01 | 【v0.29.1】預金の利率（ゲーム内1日あたり、毎日複利。0.0003＝0.03%、10日で約 0.3%。0 で利息なし、E-7） |
 | 銀行 | `bank.interestMaxBalance` | 100000 | 0〜1e12 | 【v0.29.1】利息が付く残高の上限（超えた分には付かない。0 で上限なし、E-7） |
+| 銀行 | `bank.ancientCoinPrice` | 40 | 0〜1,000,000 | 【v1.42】銀行タブで古い金貨を1枚この値で引き取り、口座に入れる。何枚でも値段は変わらない（0 で引き取らない、AB-9） |
 | 銀行 | `bank.cardFee` | 100 | 0〜1e6 | カード発行手数料（c、E-8） |
 | 銀行 | `bank.cardTransactionFee` | 0.0 | 0〜0.1 | カード払い1回の手数料（割合） |
 | ログ | `log.trades` | true | bool | 取引ログ（v0.9：銀行の預け入れ・引き出しも出す） |
@@ -134,6 +136,9 @@
 | 依頼 | `quest.transportBaseMultiplier` | 0.2 | 0〜10 | 【v0.35】輸送依頼の報酬倍率の基本（J-2） |
 | 依頼 | `quest.transportPerThousandBlocks` | 0.8 | 0〜10 | 【v0.35】距離1000ブロックごとに報酬倍率へ足す値（J-2） |
 | 依頼 | `quest.transportMaxMultiplier` | 2.0 | 0〜10 | 【v0.35】輸送依頼の報酬倍率の上限（J-2） |
+| 依頼 | `quest.transportAmbushes` | 1 | 0〜10 | 【v1.58】荷箱を運ぶ途中で略奪者が襲う回数（AB-18） |
+| 依頼 | `quest.transportAmbushRaiders` | 3 | 1〜10 | 【v1.58】荷箱を狙う1回の略奪者の数（AB-18） |
+| 依頼 | `quest.transportAmbushReward` | 0.25 | 0〜5 | 【v1.58】襲撃1回につき輸送依頼の報酬が増える割合（AB-18） |
 | 評判 | `reputation.enabled` | true | bool | 【v0.29】評判を使う。OFF で全員レベル0、評判は上下しない（M章） |
 | 評判 | `reputation.levelThresholds` | `[50,150,400,1000,2500]` | 昇順の整数5つ | 【v0.29】レベル1〜5に必要なポイント（M章） |
 | 評判 | `reputation.halfLifeDays` | 30.0 | 0〜1000 | 【v0.29】ポイントが半分になる日数（ゲーム内。0 で減らない）（M章） |
@@ -188,6 +193,7 @@
 | 商人の位と名産品 | `merchant.interestCapMultiplier` | 1.5 | 1〜100 | 【v1.09】大商人：利息がつく残高の上限の倍率 |
 | 商人の位と名産品 | `merchant.specialtyBonusPer1000` | 0.3 | 0〜10 | 【v1.09】名産品を産地から 1,000 ブロック離れた市場で売る時に値段に足す割合（W-3） |
 | 商人の位と名産品 | `merchant.specialtyMaxMultiplier` | 2.0 | 1〜10 | 【v1.09】名産品の距離の倍率の上限 |
+| 商人の位と名産品 | `merchant.specialtyOtherDimensionMultiplier` | 2.5 | 1〜10 | 【v1.40】産地と違う次元の市場で名産品を売る時の倍率（距離によらない。ネザー・エンドの名産品、W-3） |
 | 宝くじ | `lottery.enabled` | true | bool | 【v1.17】宝くじ（X章）。OFF で銀行タブに出ず、買えない（持っている券の引き換えとスクラッチは使える） |
 | 宝くじ | `lottery.ticketPrice` | 100 | 1〜1,000,000 | 【v1.17】定期くじ1枚の値段（c） |
 | 宝くじ | `lottery.scratchPrice` | 100 | 1〜1,000,000 | 【v1.17】スクラッチ1枚の値段（c） |
@@ -212,10 +218,114 @@
 | 村の住人 | `residents.friendshipHalfLifeDays` | 30 | 0〜1000 | 【v1.25】仲の点が半分に減る日数（0 で減らない、Z-3） |
 | 村の住人 | `residents.tradeDiscountPerLevel` | 0.05 | 0〜0.3 | 【v1.25】仲の段階1つにつき、その住人との取引（コインの値段）が安くなる割合（市場の商品は除く、Z-3） |
 | 村の住人 | `residents.stallBonusPerLevel` | 0.01 | 0〜0.1 | 【v1.25】仲の段階1つにつき、その住人の市場で評判の値引き（M）に足す割合（Z-3） |
+| 開拓地 | `settlement.enabled` | true | bool | 【v1.54】開拓の許可状で開拓地を作れる（AD章） |
+| 開拓地 | `settlement.goods` | 5 | 1〜100 | 【v1.54】開拓地に並ぶ商品の数 |
+| 開拓地 | `settlement.settlerChancePerDay` | 0.5 | 0〜1 | 【v1.54】空いたベッドがある時、1日に旅の人が来る確率 |
+| 開拓地 | `settlement.settlerChancePerFacility` | 0.15 | 0〜1 | 【v1.54】完成した建物1つごとに足す確率 |
+| 開拓地 | `settlement.abandonDays` | 30 | 0〜10,000 | 【v1.54】住人も建物もなく、だれも使わない開拓地がなくなるまでの日数（0 でなくならない） |
+| 開拓地 | `settlement.growReputation` | 100 | 0〜10,000 | 【v1.54】本当の市場になった時に作った人がもらう評判の点 |
 | プレイヤーの店 | `shop.enabled` | true | bool | 【v1.28】店の棚を使えるようにし、村人の客が買いに来る（AA章）。OFF でも棚は開けて品と売上はそのまま（客は来ない） |
 | プレイヤーの店 | `shop.dailyBudget` | 100 | 0〜1,000,000 | 【v1.28】相場の値段の品1枠に、客が1日に使う額（c、レベル2の市場。AA-2） |
 | プレイヤーの店 | `shop.feeRate` | 0.05 | 0〜0.9 | 【v1.28】売れた額のうち手数料として引かれる割合（引いた分は消える、AA-2） |
 | プレイヤーの店 | `shop.maxPriceRatio` | 1.5 | 1.05〜10 | 【v1.28】相場のこの倍率以上の値段だと、村人の客は買わない（AA-2） |
+| 冒険 | `adventure.requests` | true | bool | 【v1.35】市場が討伐の懸賞と探検の依頼を出す（AB-2） |
+| 冒険 | `adventure.requestsPerMarket` | 1 | 0〜10 | 【v1.35】1市場の冒険の依頼の数（普通の依頼・輸送依頼とは別） |
+| 冒険 | `adventure.requestChance` | 0.6 | 0〜1 | 【v1.35】依頼の入れ替えの時に、空いた冒険の依頼の枠が埋まる確率 |
+| 冒険 | `adventure.bountyShare` | 0.4 | 0〜1 | 【v1.35】冒険の依頼のうち討伐の懸賞になる割合 |
+| 冒険 | `adventure.durationDays` | 5.0 | 0.25〜100 | 【v1.35】冒険の依頼の期限（日） |
+| 冒険 | `adventure.searchesPerDay` | 8 | 0〜1000 | 【v1.35】サーバー全体で1日に構造物を探す回数の上限（0 で冒険の依頼なし） |
+| 冒険 | `adventure.searchRadiusChunks` | 50 | 4〜200 | 【v1.35】構造物を探す広さ（構造物の配置間隔いくつ分か。バニラの探し方の単位で、チャンク数ではない。v1.53 で説明を直した） |
+| 冒険 | `adventure.minDistance` | 150 | 0〜3000 | 【v1.35】これより市場に近い構造物は目的地にしない（ブロック） |
+| 冒険 | `adventure.exploreStructures` | （14種類） | 構造物 ID のリスト | 【v1.35】探検の依頼の目的地にする構造物（その次元で生成されるものだけ使う） |
+| 冒険 | `adventure.bountyStructures` | ["minecraft:pillager_outpost"] | 構造物 ID のリスト | 【v1.35】討伐の懸賞の目的地にする構造物 |
+| 冒険 | `adventure.bountyKills` | 5 | 1〜100 | 【v1.35】懸賞で目的地の近くで倒す略奪者の数 |
+| 冒険 | `adventure.bountyRadius` | 80 | 16〜512 | 【v1.35】懸賞で倒した数を数える目的地からの範囲（ブロック、水平） |
+| 冒険 | `adventure.exploreReward` | 150 | 0〜1,000,000 | 【v1.35】探検の依頼の報酬のもと（c） |
+| 冒険 | `adventure.bountyReward` | 250 | 0〜1,000,000 | 【v1.35】討伐の懸賞の報酬のもと（c） |
+| 冒険 | `adventure.rewardPerThousandBlocks` | 1.0 | 0〜10 | 【v1.35】目的地までの距離 1000 ブロックごとに報酬に足す倍率 |
+| 冒険 | `adventure.rewardMaxMultiplier` | 3.0 | 1〜20 | 【v1.35】距離で増える報酬の倍率の上限 |
+| 冒険 | `adventure.raidReward` | 300 | 0〜1,000,000 | 【v1.35】市場の近くで襲撃に勝った英雄それぞれへのお礼（c、AB-3） |
+| 冒険 | `adventure.raidReputation` | 100 | 0〜100,000 | 【v1.35】襲撃に勝った時にその市場で上がる評判 |
+| 冒険 | `adventure.raidDevelopment` | 300 | 0〜1,000,000 | 【v1.35】襲撃に勝った時にその市場に入る発展度 |
+| 冒険 | `adventure.discovery` | true | bool | 【v1.35】村の屋台を初めて使って市場ができた時、その人を発見者にして報酬を出す（AB-4） |
+| 冒険 | `adventure.discoveryReward` | 100 | 0〜1,000,000 | 【v1.35】村を見つけた報酬のもと（c） |
+| 冒険 | `adventure.discoveryPerThousandBlocks` | 100 | 0〜1,000,000 | 【v1.35】いちばん近いほかの市場から 1000 ブロックごとに足す報酬（c） |
+| 冒険 | `adventure.discoveryMaxReward` | 600 | 0〜1,000,000 | 【v1.35】村を見つけた報酬の上限（c） |
+| 冒険 | `adventure.discoveryReputation` | 50 | 0〜100,000 | 【v1.35】見つけた村の市場で上がる評判 |
+| 冒険 | `adventure.relief` | true | — | 【v1.36】村人が亡くなった村が救援を求める（AB-7） |
+| 冒険 | `adventure.reliefDeaths` | 2 | 1〜100 | 【v1.36】1日にこの数の村人が亡くなると救援を求める（プレイヤーが倒した分は数えない） |
+| 冒険 | `adventure.reliefGoods` | 2 | 1〜5 | 【v1.36】1回の救援で求める品の数（品ごとに依頼が1つ） |
+| 冒険 | `adventure.reliefValue` | 1500 | 10〜1,000,000 | 【v1.36】救援の依頼1つの量を、基準価格でのこの値打ち（c）にする（8〜128個） |
+| 冒険 | `adventure.reliefDays` | 3.0 | 0.25〜100 | 【v1.36】救援を求める日数 |
+| 冒険 | `adventure.reliefRewardRatio` | 1.2 | 0〜10 | 【v1.36】届けた1個の報酬 ＝ 基準価格 × この値 |
+| 冒険 | `adventure.reliefReputationMultiplier` | 3.0 | 0〜100 | 【v1.36】届けた時の評判 ＝ 報酬 × `reputation.pointsPerCoin` × この値 |
+| 冒険 | `adventure.reliefDevelopmentRatio` | 1.0 | 0〜100 | 【v1.36】依頼が集まった時の発展度 ＝ 品の値打ち × この値（届けた数で分ける） |
+| 冒険 | `adventure.reliefVigor` | 20 | 0〜100 | 【v1.36】依頼が集まった時に戻る村の元気（K-2） |
+| 冒険 | `adventure.rumors` | true | — | 【v1.36】掲示板に遠くの市場のうわさを出す（AB-8） |
+| 冒険 | `adventure.rumorRadius` | 2000 | 100〜100,000 | 【v1.36】この距離（ブロック）までの、掲示板の半径より遠い市場のうわさを出す |
+| 冒険 | `adventure.rumorCount` | 2 | 0〜5 | 【v1.36】1つの掲示板に出すうわさの数 |
+| 冒険 | `adventure.collector` | true | — | 【v1.37】収集家が商品ではない珍しい品を求める依頼を出す（AB-9） |
+| 冒険 | `adventure.collectorChance` | 0.2 | 0〜1 | 【v1.37】依頼の空きが収集家の依頼になる確率（1つの市場に同時に1件まで） |
+| 冒険 | `adventure.collectorValue` | 1.0 | 0.01〜100 | 【v1.37】収集家が求める品の値打ちの倍率（報酬はこの値打ちから決まる） |
+| 冒険 | `adventure.collectorWeeklyItems` | 3 | 0〜5 | 【v1.42】7日ごとに、どの市場の収集家も特に欲しがる品の数（掲示板のニュースに出る。0 で無し、AB-9） |
+| 冒険 | `adventure.collectorWeeklyMultiplier` | 1.5 | 1〜10 | 【v1.42】今週の品を求める収集家の依頼の値打ちの倍率 |
+| 冒険 | `adventure.relicShare` | 0.5 | 0〜1 | 【v1.38】探検の依頼のうち、構造物の品を持ち帰る依頼にする割合（品のある構造物だけ、AB-10） |
+| 冒険 | `adventure.relicReward` | 300 | 0〜1,000,000 | 【v1.38】遺跡の品の依頼の報酬のもと（c、品の倍率を掛けて距離で増やす） |
+| 冒険 | `adventure.exploreBonusShare` | 0.5 | 0〜10 | 【v1.43】探検の依頼のおまけの品の上乗せ（探検の報酬 × この値 × 品の倍率。0 でおまけを付けない、AB-10） |
+| 冒険 | `adventure.mapShop` | true | true/false | 【v1.44】地図屋（AB-14）。依頼タブで、`exploreStructures` の構造物への地図をコインで売る |
+| 冒険 | `adventure.mapOffers` | 2 | 0〜5 | 【v1.44】1つの市場が1日に売る地図の数（構造物の種類はそれぞれ違う。0 で売らない） |
+| 冒険 | `adventure.mapPrice` | 80 | 1〜1,000,000 | 【v1.44】地図の値段（銅貨）。探検の報酬と同じく距離で上がる（`rewardPerThousandBlocks`・`rewardMaxMultiplier`） |
+| 冒険 | `adventure.mapSearchesPerDay` | 16 | 0〜1000 | 【v1.44】地図屋の品をそろえるために、サーバー全体で市場の時計の1日に構造物を探す回数の上限（冒険の依頼の `searchesPerDay` とは別） |
+| 冒険 | `adventure.frontier` | true | bool | 【v1.40】危険な構造物の近くの市場を前線の市場にする（AB-11） |
+| 冒険 | `adventure.frontierStructures` | ネザー要塞など4種類 | 構造物の ID のリスト | 【v1.40】前線の市場にする構造物（`fortress`・`bastion_remnant`・`ancient_city`・`mansion`）。設定ファイルで直す |
+| 冒険 | `adventure.frontierRadius` | 160 | 16〜1024 | 【v1.40】市場の中心からこのブロック数以内に構造物があれば前線の市場 |
+| 冒険 | `adventure.frontierMultiplier` | 1.5 | 1〜10 | 【v1.40】前線の市場での補給品の基準価格 B の倍率 |
+| 冒険 | `adventure.frontierExtraGoods` | 2 | 0〜10 | 【v1.40】前線の市場が D-4 の数に加えて扱う補給品の数 |
+| 冒険 | `adventure.museumDevelopment` | 40 | 0〜100,000 | 【v1.40】博物館に新しい品を寄贈した人がその市場に入れる発展度（AB-12） |
+| 冒険 | `adventure.museumReputation` | 10 | 0〜1,000 | 【v1.40】博物館に新しい品を寄贈した時の、その市場の評判 |
+| 冒険 | `adventure.museumCollectionMultiplier` | 10 | 1〜100 | 【v1.40】部門の最後の1つを寄贈した時の、発展度と評判の倍率 |
+| 冒険 | `adventure.museumFamePerExhibit` | 0.01 | 0〜1 | 【v1.46】博物館の名声：展示1つごとに、その市場で上がる評判が増える割合（AB-12） |
+| 冒険 | `adventure.museumFameMax` | 0.5 | 0〜10 | 【v1.46】博物館の名声で評判の上がり方が増える割合の上限（0.5 で +50%、AB-12） |
+| 冒険 | `adventure.haul` | true | bool | 【v1.47】持ち帰りの得意品（AB-16） |
+| 冒険 | `adventure.haulPortalRadius` | 128 | 0〜512 | 【v1.47】地上の市場の中心から火の付いたネザーへの門までのブロック数（この中ならネザーの品が高い、AB-16） |
+| 冒険 | `adventure.haulNetherMultiplier` | 1.3 | 1〜10 | 【v1.47】門の近くの市場でのネザーの品の B の倍率（AB-16） |
+| 冒険 | `adventure.haulRelicMultiplier` | 1.25 | 1〜10 | 【v1.47】博物館のある市場での遺物の B の倍率（AB-16） |
+| 冒険 | `adventure.haulMobMultiplier` | 1.15 | 1〜10 | 【v1.47】前線の市場でのモブの素材の B の倍率（AB-16） |
+| 冒険 | `adventure.escort` | true | bool | 【v1.58】冒険の依頼に行商人の護衛を混ぜる（AB-17） |
+| 冒険 | `adventure.escortShare` | 0.3 | 0〜1 | 【v1.58】冒険の依頼のうち護衛になる割合（行き先がある時）（AB-17） |
+| 冒険 | `adventure.escortMinDistance` | 160 | 0〜10000 | 【v1.58】護衛の行き先までの最も近い距離（AB-17） |
+| 冒険 | `adventure.escortMaxDistance` | 800 | escortMinDistance〜10000 | 【v1.58】護衛の行き先までの最も遠い距離（AB-17） |
+| 冒険 | `adventure.escortReward` | 200 | 0〜100000 | 【v1.58】護衛の報酬のもと（距離で増える）（AB-17） |
+| 冒険 | `adventure.escortAmbushes` | 2 | 0〜10 | 【v1.58】道中で略奪者が襲う回数（AB-17） |
+| 冒険 | `adventure.escortRaiders` | 3 | 1〜10 | 【v1.58】1回に出る略奪者の数（AB-17） |
+| 冒険 | `adventure.escortDiscount` | 0.5 | 0〜0.9 | 【v1.58】送り届けた行商人の値引きの割合（AB-17） |
+| 冒険 | `adventure.escortStayDays` | 1.0 | 0〜30 | 【v1.58】送り届けた行商人が行き先に残る日数（AB-17） |
+| 冒険 | `adventure.provenance` | true | bool | 【v1.60】遺跡で見つけた遺物に出土の記録を付け、遠くで売るとおまけを足す（AB-19） |
+| 冒険 | `adventure.provenancePerThousand` | 0.25 | 0〜10 | 【v1.60】出土した場所から 1,000 ブロックごとに増える売値の割合（AB-19） |
+| 冒険 | `adventure.provenanceMax` | 1.5 | 1〜10 | 【v1.60】出土の記録による売値の倍率の上限（AB-19） |
+| 冒険 | `adventure.surveyMaps` | true | — | 【v1.62】製図家のいる市場が、歩いて埋めた地図をまだ誰も売っていない土地の広さで買い取る（AB-20） |
+| 冒険 | `adventure.surveyPricePerChunk` | 0.5 | 0〜1000 | 【v1.62】地図の新しい土地1チャンクあたりの買い取り値（c） |
+| 冒険 | `adventure.surveyMaxPerMap` | 1000 | 0〜100万 | 【v1.62】地図1枚の買い取り値の上限（c） |
+| 冒険 | `adventure.surveyDistancePerThousand` | 0.5 | 0〜10 | 【v1.69】市場から 1,000 ブロック離れるごとに地図の買い取り値が上がる割合（0 で遠さを見ない） |
+| 冒険 | `adventure.surveyDistanceMax` | 2.0 | 1〜10 | 【v1.69】遠さによる倍率の上限 |
+| 冒険 | `adventure.surveyNetherMultiplier` | 3.0 | 0〜100 | 【v1.69】ネザーの地図の倍率 |
+| 冒険 | `adventure.surveyEndMultiplier` | 1.5 | 0〜100 | 【v1.69】エンドの地図の倍率 |
+| 冒険 | `adventure.relicProvenance` | true | — | 【v1.63】遺跡の品の依頼とおまけの品は、出土の記録が依頼の遺跡の物だけ数える（AB-10。クライアントに同期する） |
+| 冒険 | `adventure.relicProvenanceRadius` | 160 | 16〜10000 | 【v1.63】依頼の目的地からこのブロック数以内で見つけた品を、その遺跡の品として数える（クライアントに同期する） |
+| 冒険 | `adventure.antiqueAppraisal` | true | bool | 【v1.65】骨董の好きな村（博物館のある村・学びの村）の目利きが骨董品を買い取る（AB-21） |
+| 冒険 | `adventure.antiquePriceMultiplier` | 1.5 | 0〜10 | 【v1.65】目利きの買い取り値（骨董品の基準価格の倍率、AB-21） |
+| 冒険 | `adventure.antiqueSetMultiplier` | 1.5 | 1〜10 | 【v1.65】同じ時代の3品をそろえて売った時の倍率（AB-21） |
+| 冒険 | `adventure.antiquesPerDay` | 6 | 0〜1000 | 【v1.65】1つの市場の目利きが1日に買い取る骨董品の数（AB-21） |
+| 競り | `auction.enabled` | true | bool | 【v1.59】市場が珍しい品を掲示板の競りに出す（AE章）。OFF でも始まっている競りは終わりまで続く |
+| 競り | `auction.minLevel` | 2 | 1〜5 | 【v1.59】このレベル以上の市場だけが競りを出す |
+| 競り | `auction.chancePerDay` | 0.15 | 0〜1 | 【v1.59】競りの無い市場が1日に競りを出す確率 |
+| 競り | `auction.durationDays` | 3 | 1〜30 | 【v1.59】競りを出してから締め切りの朝までの日数 |
+| 競り | `auction.startRatio` | 0.5 | 0.01〜10 | 【v1.59】始めの値 ＝ 品の値打ち × この値 |
+| 競り | `auction.raise` | 0.1 | 0.01〜1 | 【v1.59】入札はいちばん高い値をこの割合以上上回る |
+| 競り | `auction.rivalMin` / `auction.rivalMax` | 0.9 / 1.5 | 0〜10（max は min 以上） | 【v1.59】商会が値を上げる上限 ＝ 品の値打ち × この間の倍率 |
+| 競り | `auction.items` | エリトラ 6000 ほか7品 | 文字列のリスト | 【v1.59】競りに出す品と値打ち（`名前空間:アイテム=値打ち`、エンチャントの本は `minecraft:enchanted_book#名前空間:エンチャント=値打ち`）。設定画面には出ない |
+| 冒険 | `adventure.ancientCoins` | 1.0 | 0〜10 | 【v1.37】遺跡のチェストと怪しげな砂・砂利から古い金貨が出る確率の倍率（0 で出ない） |
+| 冒険 | `adventure.antiques` | 1.0 | 0〜10 | 【v1.45】遺跡のチェストと怪しげな砂・砂利から骨董品が出る確率の倍率（0 で出ない、AB-15） |
 | 市場イベント | `events.enabled` | true | bool | 【v0.96】市場イベント（V章）。OFF で新しく起きず、進んでいるものも効かない |
 | 市場イベント | `events.priceUp` / `events.priceDown` | true / true | bool | 【v0.96】値上がり・値下がりのイベントをそれぞれ起こす。両方 OFF で何も起きない（`events start` のコマンドは別） |
 | 市場イベント | `events.forecast` | true | bool | 【v0.96】始まる前の日に、掲示板のニュースとチャットで予報を出す（イベントはいつも前の日に選ぶ。OFF でも始まる日は同じ） |
@@ -255,11 +365,47 @@
 | 雇い人 | `staff.marketDailyUnits` | 2048 | 0〜100万 | 【v0.83】1つの市場で全員の雇い人が1日に売り買いできる数の合計（取引の単位）。超えると「混雑」で翌日まで待つ。0 で上限なし（Q-4） |
 | 雇い人 | `staff.noMarginNoticeDays` | 1.0 | 0〜30 | 【v0.83】品を決めた運び屋が、この日数のあいだ儲からないと一度知らせる。0 で知らせない（Q-1） |
 | 雇い人 | `staff.clerkOrders` | 3 | 0〜10 | 【v1.11】番頭1人が受けられる本日の掘り出し物の注文の数。0 で注文できない（Q-2） |
+| 雇い人 | `staff.explorerHireFee` | 500 | 0〜1億 | 【v1.61】探検家の契約金（c、Q-7） |
+| 雇い人 | `staff.explorerFeePerDay` | 100 | 0〜1億 | 【v1.61】探検1日あたりの給金（c）。出かける時に所持金から払う |
+| 雇い人 | `staff.explorerProvisionsPerDay` | 8 | 0〜640 | 【v1.61】探検1日あたりに雇った市場で買う食料の数（0 で買わない） |
+| 雇い人 | `staff.explorerRestDays` | 1.0 | 0〜30 | 【v1.61】探検にしくじった探検家が休む日数 |
+| 雇い人 | `staff.explorerMaxFinds` | 27 | 1〜270 | 【v1.61】探検家が持っておける持ち帰った品のスタックの数（いっぱいだと出かけない） |
+| 雇い人 | `staff.explorerSites` | 8件 | 文字列のリスト | 【v1.61】探検家の行き先 `構造物\|戦利品の表\|回数\|日数\|成功の見込み\|アイコン`（形の合わない行は捨てる） |
+| 雇い人 | `staff.explorerMaxFood` | 128 | 0〜2304 | 【v1.68】探検家が持ち主から預かる食料の数の上限。0 で預からない |
+| 雇い人 | `staff.explorerNearby` | true | true / false | 【v1.68】雇った市場の近くに本当にある遺跡だけに行く（false：どの市場からも同じ遺跡へ行ける） |
+| 雇い人 | `staff.explorerSearchRadius` | 3000 | 200〜10000 | 【v1.68】近くの遺跡を探す広さ（ブロック） |
+| 雇い人 | `staff.explorerSkillPerSuccess` | 0.03 | 0〜1 | 【v1.68】うまくいった探検1回ごとに、しくじる見込みが減る割合 |
+| 雇い人 | `staff.explorerSkillMax` | 0.45 | 0〜1 | 【v1.68】その合計の上限（0 で腕は上がらない） |
 | 雇い人 | `staff.showEmployees` | true | bool | 【v0.83】番頭と雇った村にいる運び屋を、市場の近くに村人として立たせる（Q-6） |
 | 村人 | `villager.coinTrades` | true | bool | 村人から買う時の代金をコインにする（H章、14a） |
 | 村人 | `villager.wanderingTraderCoins` | true | bool | 【v0.21】行商人から買う時の代金もコインにする（`coinTrades` が ON の時だけ、14b） |
 | 村人 | `villager.minGoodsPriceMultiplier` | 1.4 | 0〜10 | 【v0.22】村人・行商人が商品と同じ品を売る時の代金の下限＝基準価格 × この値 × 個数（0 で無効、H-3・14c） |
 | 村人 | `villager.emeraldMultiplier` | 10 | 1〜64 | 【v1.16】村人・行商人にエメラルドで払う時の数＝バニラのエメラルドの数 × この値（H-3、Q62）。コインの代金は変わらない |
+| 村人 | `villager.production` | true | bool | 【v1.48】村人の職業に合う品の入荷が増える（AC-1） |
+| 村人 | `villager.productionPerLevel` | 0.1 | 0〜1 | 【v1.48】職業に合う村人のレベルの合計1つあたりの入荷 r の増え方（AC-1） |
+| 村人 | `villager.productionMax` | 1.0 | 0〜5 | 【v1.48】入荷 r の増え方の上限（r × (1 + この値) まで、AC-1） |
+| 村人 | `villager.productionPricePerLevel` | 0.01 | 0〜0.5 | 【v1.49】職業に合う村人のレベルの合計1つあたりの B の値下がり（AC-2） |
+| 村人 | `villager.productionPriceMax` | 0.15 | 0〜0.9 | 【v1.49】値下がりの上限（B × (1 − この値) まで、AC-2） |
+| 村人 | `villager.productionExtraGoods` | 3 | 0〜10 | 【v1.49】熟練者・達人の村人が増やす品の数の上限（1人1つ、0 で増やさない、AC-2） |
+| 村人 | `villager.shopping` | true | bool | 【v1.50】村人が毎日の暮らしに要る品を市場の在庫から買う（AC-3） |
+| 村人 | `villager.shoppingPerVillager` | 1.0 | 0〜10 | 【v1.50】村人1人が1日に買う量（表の量）に掛ける倍率（AC-3） |
+| 村人 | `villager.shoppingPriceMax` | 0.2 | 0〜2 | 【v1.50】村人の買い物による B の値上がりの上限（B × (1 + この値) まで、AC-3） |
+| 村人 | `villager.transport` | true | bool | 【v1.51】村人のいる市場が1日に1回、近くの市場と余りと不足をやり取りする（AC-4） |
+| 村人 | `villager.transportRange` | 384 | 16〜4096 | 【v1.51】荷車が行く市場までのブロック数（近い3つから日替わり、AC-4） |
+| 村人 | `villager.transportPerVillager` | 1.0 | 0〜10 | 【v1.51】1日の荷の数＝村人の数 × この値（AC-4） |
+| 村人 | `villager.transportMax` | 64 | 0〜1024 | 【v1.51】1日の荷の数の上限（行きと帰りの合計、AC-4） |
+| 村人 | `villager.transportPressure` | 0.5 | 0〜2 | 【v1.51】運んだ1個ごとに X を 0 へ戻す量（AC-4） |
+| 村人 | `villager.goals` | true | bool | 【v1.52】村人のいる村が作業目標を出し、完成させると作業場のレベルが上がる（AC-5） |
+| 村人 | `villager.goalMinVillagers` | 3 | 0〜100 | 【v1.52】作業目標を出す村人の数（AC-5） |
+| 村人 | `villager.goalMaxLevel` | 3 | 1〜10 | 【v1.52】作業場のレベルの上限（AC-5） |
+| 村人 | `villager.goalStockPerLevel` | 0.25 | 0〜2 | 【v1.52】作業場のレベルごとに作業場の品の目標在庫 T が増える割合（AC-5） |
+| 村人 | `villager.goalRestockPerLevel` | 0.25 | 0〜2 | 【v1.52】作業場のレベルごとに作業場の品の入荷 r が増える割合（AC-5） |
+| 村人 | `villager.goalWorkPerLevel` | 5 | 0〜50 | 【v1.52】作業場のレベル1つを村人のレベルいくつ分として数えるか（AC-1・AC-2、AC-5） |
+| 村人 | `villager.goalExtraGoods` | 3 | 0〜10 | 【v1.52】作業場が増やす市場の品の数の上限（レベル1つに1つ、AC-5） |
+| 村人 | `villager.goalExpireDays` | 14 | 0〜365 | 【v1.52】だれも手伝わない作業目標が替わる日数（0 で替わらない、AC-5） |
+| 村人 | `villager.goalPoints` | 300 | 0〜100000 | 【v1.52】完成の発展度（× レベル、手伝った量で分ける、AC-5） |
+| 村人 | `villager.goalReputation` | 60 | 0〜10000 | 【v1.52】完成の評判（× レベル、手伝った量で分ける、AC-5） |
+| 村人 | `villager.goalDecor` | true | bool | 【v1.57】作業場のレベルが上がるたびに、市場の近くに小さな飾り（畑・囲いなど）を置く（AC-5） |
 | 村人 | `villager.acceptEmeralds` | true | bool | 【v1.15】コインで取引する村人・行商人にも、支払い欄に置いたエメラルドで払えるようにする（市場の商品と同じ品はコインだけ。H-3、Q61） |
 | 村人 | `villager.emeraldPrice` | 30 | 1〜10000 | エメラルド1個を何cとして換算するか（H-2、今後調整） |
 | 表示 | `client.showDebugTooltip` | false | bool | 【v0.29 で実装】交易画面のツールチップに基準価格・今の倍率・在庫・回復予測を出す（A-4）。クライアント側の設定（各クライアントの同名ファイルから読み、サーバーからは同期しない） |
@@ -267,6 +413,7 @@
 | 表示 | `client.trendPosition` | `AFTER_REPUTATION` | `AFTER_REPUTATION` / `TITLE_RIGHT` / `STATUS_ROW` | 【v0.65】交易画面の「│ 流行」の表示位置（P章）：タイトルの行の評判のすぐ後ろ／タイトルの行の右端（v0.63 までの位置）／一覧の下の状態表示の行の右端（状態の文はその分短く切る。「まとめて売る」の枠を開いている間は出さない）。クライアント側の設定 |
 | 表示 | `client.sellAllExclude` | `[]` | アイテムIDの一覧 | 【v0.32】「まとめて売る」で売らないアイテム（確認の枠で行をクリックして切り替える。A-4） |
 | 表示 | `client.sellAllInclude` | `[]` | アイテムIDの一覧 | 【v0.32】道具・防具（最初から除外）のうち、「まとめて売る」で売るアイテム |
+| 表示 | `client.helpHint` | `true` | bool | 【v1.55】交易画面の結果表示の行に、使い方（A-4）の「？」の案内を出す。使い方を一度開くと自動で OFF になる |
 
 ---
 

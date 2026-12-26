@@ -45,6 +45,8 @@ MarketRegistry
 - 【v0.96】`event_day`・`next_event_id`・`events`：市場イベント（V-3）。`event_day` は最後にイベントを選んだ市場の時計の日、`events` は1件ごとに `id`・`event`（定義の ID）・`market`（中心の市場）・`goods`（動かす商品）・`start_day`・`end_day`（この日は含まない）・`multiplier`（中心の倍率）。市場には `event_multipliers`（商品ごとのイベントの B の倍率 `goods`・`multiplier`、V-4）。どれも省略可能で、無い時はイベントなし。
 - 【v0.81】商人の手帳の帳簿は別の SavedData `ak_trade_expansion:ledger`（サーバー全体に1つ）：プレイヤーごとの仕入れ値・日ごとの記録・日報を出した日・日報を止めたか・価格メモ（項目は T-5）。【v1.09】図鑑の `seen_goods`、商人の位の `volume`・`requests`・`markets`・`rank`（W-1・W-2。どれも省略可能で、無い時は残っている記録から始める）。【v1.31】店の棚の `shop_takings`・`shop_customer_items`（AA-5。省略可能、無い時は 0）。
 - 【v1.62】測量した地図の買い取り（AB-20）で売った土地は別の SavedData `ak_trade_expansion:surveys`（サーバー全体に1つ）：`regions`（次元 `dimension`、32 × 32 チャンクの区画の `x`・`z`、売ったチャンクのビット `bits`（long 16個））。無い時は空。
+- 【v1.71】遠征（AB-22）の記録は別の SavedData `ak_trade_expansion:expeditions`（サーバー全体に1つ）：資源ワールドの次元ごとに今の世代の番号・見つけた構造物と人・地図を渡した依頼、まだ市場に知らせていない発見。【v1.74】その世代の野営地の市場の ID（省略可能な `camp`、AB-24）。世代の番号が変わったら、その次元の前の記録は捨てる。依頼の `adventure` には省略可能な `dimension`（行き先の次元）。
+- 【v1.75】資源ワールドの落とし物（AB-25）は別の SavedData `ak_trade_expansion:recoveries`（サーバー全体に1つ）：次の番号 `next_id` と、死んだ1回分ごとの `claims`（`id`・`player`・`dimension`・`generation`・`pos`・`kept`（回収屋が預かっているか）・`entities`（落ちているアイテムの UUID）・`items`・`fee`）。預かっている物はここにしか無い。
 - 【v1.65】市場の `antique_day`（目利きが最後に骨董品を買った日）と `antiques_sold`（その日に買った数）。どちらも省略可能（AB-21）。
 - 【v1.17】宝くじは別の SavedData `ak_trade_expansion:lottery`（サーバー全体に1つ）：今の回・次の抽選の日・1等の積み立て・今の回に売れた枚数と番号ごとの枚数・抽選した回の記録（項目は X-4）。
 - 【v1.18】商会の株は別の SavedData `ak_trade_expansion:stocks`（サーバー全体に1つ）：株価を動かした最後の日・商会ごとの株価と14日の記録・見ている商会の動きの成績・株価に効かせた市場イベント（v1.24）・商会ごとの取引高（v1.24）・プレイヤーごとの持ち株（項目は Y-3）。
@@ -87,6 +89,7 @@ MarketRegistry
 | `MapSellC2S`（v1.62） | C→S | 市場ID, 売るか（false は見積もり）, 画面に出ていた合計, カードで受け取るか | 依頼タブの「測量した地図の買い取り」（AB-20）。見積もりは `MapAppraisalS2C` で答える。売る時、合計が変わっていれば `PRICE_CHANGED`、製図家がいない・売れる地図が無い時は `NOT_AVAILABLE`。結果は `QuestResultS2C`（種類 `SELL_MAP`、金額は受け取った額、数は枚数）と、もう一度の見積もり。スナップショットに `survey` を足したのと合わせて `VersionCheck.PROTOCOL` を 22 にした | 実装済 |
 | `MapAppraisalS2C`（v1.62） | S→C | 市場ID, 地図の枚数, 新しい土地のチャンク, 合計, 【v1.69】遠さと次元の倍率（チャンクで平均した値、合計に入っている） | 持っている地図の見積もり（AB-20） | 実装済 |
 | `AntiqueSellC2S`（v1.65） | C→S | 市場ID, 売るか（false は鑑定）, 画面に出ていた合計, カードで受け取るか | 依頼タブの「骨董品の鑑定」（AB-21）。鑑定は `AntiqueAppraisalS2C`、売った結果は `QuestResultS2C`（種類 `SELL_ANTIQUES`）で答える | 実装済 |
+| `RecoverC2S`（v1.75） | C→S | 市場ID, 預かっている物か（false は落ちている物の回収を頼む）, 画面に出ていた手数料, カード払いか | 依頼タブの「落とし物」（AB-25）。手数料か状態が変わっていれば `PRICE_CHANGED`、何も無い・探している間は `NOT_AVAILABLE`。結果は `QuestResultS2C`（種類 `RECOVER`、金額は払った手数料、数は受け取った個数。回収を頼んだ時は 0）。スナップショットに `recovery`（預かり中か・探しているか・個数・手数料・始めの4種）を足したのと合わせて `VersionCheck.PROTOCOL` を 29 にした | 実装済 |
 | `AntiqueAppraisalS2C`（v1.65） | S→C | 市場ID, 買い取る数, そろいの数, 合計, 今日あと何個買うか | 持っている骨董品の鑑定（AB-21） | 実装済 |
 | `AuctionBidC2S`（v1.59） | C→S | 市場ID, 競りの市場, 画面に出ていた最高値, 入札額, カード払いか | 掲示板の競りの「入札」「上乗せ」（AE章）。入札額は次の最低額〜その2倍。値が変わっていれば `PRICE_CHANGED`、自分がいちばん高ければ `AUCTION_LEADING`、半径の外・終わった競りは `NOT_AVAILABLE`。結果は `QuestResultS2C`（種類 `BID`）と新しい `BoardS2C`（`lots` を足した）。`VersionCheck.PROTOCOL` を 20 にした | 実装済 |
 | `CargoDeliverC2S` | C→S | 市場ID, カード払いか | 依頼タブの「荷箱を届ける」（v0.35、J-2）。インベントリにあるこの市場あての荷箱をすべて届ける。結果は `QuestResultS2C` | 実装済 |

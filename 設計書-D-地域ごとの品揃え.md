@@ -116,8 +116,10 @@
 | `ak_trade_expansion:biome` | `biome`（ID or `#タグ`） | 中心座標のバイオーム |
 | `ak_trade_expansion:structure` | `structure`（ID or `#タグ`） | 中心がその構造物内 |
 | `ak_trade_expansion:villager_type` | `villager_type`（例：`minecraft:plains`） | 村タイプ（v0.7：引数名を `type` から変更。条件の種類を表す `type` と重なるため） |
-| `ak_trade_expansion:origin` | `natural` / `crafted` | 生成元 |
+| `ak_trade_expansion:origin` | `natural` / `crafted` / `camp`（【v1.74】遠征の野営地、AB-24） | 生成元 |
 | `ak_trade_expansion:distance_from_spawn` | `min`/`max` | スポーンからの距離（遠いほど高級品、等） |
+| `ak_trade_expansion:expeditions` | — | 【v1.71】AK Spare Earth への遠征ができる時（その Mod があり、`adventure.expeditions` が ON）。遠征の許可証の `auto_add` に使う（AB-22） |
+| `ak_trade_expansion:expedition_recovery` | — | 【v1.75】遠征の落とし物を預かる・回収する時（遠征ができて、`adventure.recovery` が ON）。遠征の保険証の `auto_add` に使う（AB-25） |
 | `ak_trade_expansion:all_of` / `any_of` / `not` | 子条件 | 論理演算 |
 
 - **ディメンションごとに扱う商品を変える**（Q10）：プロファイルは原則 `ak_trade_expansion:dimension` 条件で対象の次元を指定する。何も合致しない場合は、次元ごとの既定プロファイル `ak_trade_expansion:default_overworld` / `default_the_nether` / `default_the_end` を使う（他Modの次元は `ak_trade_expansion:default`）。いずれも `priority: 0`、条件なし。
@@ -134,6 +136,7 @@
 - ネザー：ピグリン風（金・ネザー素材）＝`default_the_nether`
 - エンド：エンダーパール・シュルカー殻など＝`default_the_end`
 - 他Modの次元：`default`
+- 【v1.74】遠征の野営地：`expedition_camp`（生成元 `camp` の市場だけ。抽選せず、いつも同じ29種、AB-24）
 
 商品数：155種（ネザー15種・エンド9種・花20種・海の品6種・原木10種・鉄とダイヤの装備と道具を含む。別紙 2章。花は v0.17、肉を生に切り替え・魚の追加は v0.26、原木5種とダイヤの防具・道具8種の追加は v0.27、ネザー・エンドの品・鉄の道具と防具・食料と作物・海の品・矢とモブの素材など50種の追加は v0.52、砂糖を外したのは v0.55、茶色の卵・青い卵の追加は v0.56、Minecraft 26.4 の氷玉の追加は v1.06、名産品8種（W-3）の追加は v1.09）。ほかに、すべての市場が扱うエメラルド貨（E-5。v0.29 までは村の市場だけ）と、【v1.37】古い金貨（AB-9、売るだけ）。【v1.41】遺物72種（AB-13、売るだけ、条件に合う市場が別枠で扱う）と【v1.45】骨董品4種（AB-15、遺物と同じ扱い）も 155種には数えない。エメラルドそのもの（`minecraft:emerald`）は商品にしない（Q24）。1市場が扱うのはそのうち 10〜20種（D-4）なので、各プロファイルの候補は最大レベルの商品数（20）以上を用意する。
 

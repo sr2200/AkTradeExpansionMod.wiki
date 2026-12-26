@@ -96,6 +96,7 @@
 | 市場 | `market.newMarketMinBeds` | 3 | 0〜1000 | 【v0.18】新しい市場に必要なベッドの数 |
 | 市場 | `market.newMarketMinVillagers` | 3 | 0〜1000 | 【v0.18】新しい市場に必要な村人の数 |
 | 市場 | `market.newMarketEnoughBeds` | 5 | 0〜1000 | 【v0.27.1】`BEDS_AND_VILLAGERS` の時、ベッドがこの数以上あれば「ベッド ≧ 村人」を問わない（C-1）。0 で常に必要 |
+| 市場 | `market.excludedDimensions` | `ak_spare_earth:resource`・`resource_nether`・`resource_end` | 次元の ID のリスト | 【v1.71】市場を作らない次元（C-1） |
 | 取引 | `trade.maxDistance` | 8 | 2〜32 | 交易所から操作可能な距離 |
 | 取引 | `trade.acceptDamaged` | false | bool | 耐久減少品の買取 |
 | 取引 | `trade.priceTolerance` | 0.0 | 0〜0.2 | 確定時の価格ずれ許容 |
@@ -316,6 +317,21 @@
 | 冒険 | `adventure.antiquePriceMultiplier` | 1.5 | 0〜10 | 【v1.65】目利きの買い取り値（骨董品の基準価格の倍率、AB-21） |
 | 冒険 | `adventure.antiqueSetMultiplier` | 1.5 | 1〜10 | 【v1.65】同じ時代の3品をそろえて売った時の倍率（AB-21） |
 | 冒険 | `adventure.antiquesPerDay` | 6 | 0〜1000 | 【v1.65】1つの市場の目利きが1日に買い取る骨董品の数（AB-21） |
+| 冒険 | `adventure.expeditions` | true | bool | 【v1.71】AK Spare Earth の資源ワールドへの遠征（依頼・発見・許可証）。その Mod が無ければ何も起きない（AB-22） |
+| 冒険 | `adventure.expeditionShare` | 0.25 | 0〜1 | 【v1.71】冒険の依頼のうち遠征の依頼になる割合（AB-22） |
+| 冒険 | `adventure.expeditionStructures` | 砂漠のピラミッドなど11種類 | 構造物の ID のリスト | 【v1.71】遠征の依頼と発見の対象にする構造物（AB-22） |
+| 冒険 | `adventure.expeditionReward` | 500 | 0〜1000000 | 【v1.71】遠征の依頼の報酬（c）。0 で依頼を出さない（AB-22） |
+| 冒険 | `adventure.expeditionDiscoveryReward` | 100 | 0〜1000000 | 【v1.71】世代で初めて見つけた構造物の種類ごとの報酬（c、1人1回）（AB-22） |
+| 冒険 | `adventure.expeditionPermitMinutes` | 30 | 0〜1440 | 【v1.71】遠征の許可証1枚で延びる滞在時間（分）（AB-22） |
+| 冒険 | `adventure.expeditionThemeEvents` | true | bool | 【v1.72】資源ワールドのテーマに合わせて市場イベントを起こす（AB-23） |
+| 冒険 | `adventure.expeditionRuinsMultiplier` | 2 | 1〜10 | 【v1.72】「遺跡の世代」で発見の報酬に掛ける倍率（AB-23） |
+| 冒険 | `adventure.expeditionCamp` | true | bool | 【v1.74】資源ワールドの世代ごとに1回、野営地を作る（AB-24） |
+| 冒険 | `adventure.campSupplyMultiplier` | 1.4 | 1〜10 | 【v1.74】野営地の補給品の基準価格に掛ける倍率（AB-24） |
+| 冒険 | `adventure.campFindMultiplier` | 0.7 | 0.1〜1 | 【v1.74】野営地が買い取る物の基準価格に掛ける倍率（AB-24） |
+| 冒険 | `adventure.recovery` | true | bool | 【v1.75】資源ワールドの落とし物の回収と保険（AB-25）。OFF でも、預かっている物は受け取れる |
+| 冒険 | `adventure.recoveryBaseFee` | 50 | 0〜1000000 | 【v1.75】回収の手数料の基本料（AB-25） |
+| 冒険 | `adventure.recoveryFeeRate` | 0.2 | 0〜10 | 【v1.75】回収した物の基準価格の合計のうち、手数料に足す割合（AB-25） |
+| 冒険 | `adventure.recoveryMaxFee` | 1000 | 0〜1000000 | 【v1.75】1回分の手数料の上限（AB-25） |
 | 競り | `auction.enabled` | true | bool | 【v1.59】市場が珍しい品を掲示板の競りに出す（AE章）。OFF でも始まっている競りは終わりまで続く |
 | 競り | `auction.minLevel` | 2 | 1〜5 | 【v1.59】このレベル以上の市場だけが競りを出す |
 | 競り | `auction.chancePerDay` | 0.15 | 0〜1 | 【v1.59】競りの無い市場が1日に競りを出す確率 |
@@ -365,6 +381,8 @@
 | 雇い人 | `staff.marketDailyUnits` | 2048 | 0〜100万 | 【v0.83】1つの市場で全員の雇い人が1日に売り買いできる数の合計（取引の単位）。超えると「混雑」で翌日まで待つ。0 で上限なし（Q-4） |
 | 雇い人 | `staff.noMarginNoticeDays` | 1.0 | 0〜30 | 【v0.83】品を決めた運び屋が、この日数のあいだ儲からないと一度知らせる。0 で知らせない（Q-1） |
 | 雇い人 | `staff.clerkOrders` | 3 | 0〜10 | 【v1.11】番頭1人が受けられる本日の掘り出し物の注文の数。0 で注文できない（Q-2） |
+| 雇い人 | `staff.clerkStockOrders` | 3 | 0〜20 | 【v1.77】番頭1人が受けられる商会の株の注文の数。0 で注文できない（Y-6） |
+| 雇い人 | `staff.clerkStockCommission` | 0.02 | 0〜1 | 【v1.77】番頭が株を売り買いした時の給金（代金のうちの割合。Y-6） |
 | 雇い人 | `staff.explorerHireFee` | 500 | 0〜1億 | 【v1.61】探検家の契約金（c、Q-7） |
 | 雇い人 | `staff.explorerFeePerDay` | 100 | 0〜1億 | 【v1.61】探検1日あたりの給金（c）。出かける時に所持金から払う |
 | 雇い人 | `staff.explorerProvisionsPerDay` | 8 | 0〜640 | 【v1.61】探検1日あたりに雇った市場で買う食料の数（0 で買わない） |
@@ -376,6 +394,8 @@
 | 雇い人 | `staff.explorerSearchRadius` | 3000 | 200〜10000 | 【v1.68】近くの遺跡を探す広さ（ブロック） |
 | 雇い人 | `staff.explorerSkillPerSuccess` | 0.03 | 0〜1 | 【v1.68】うまくいった探検1回ごとに、しくじる見込みが減る割合 |
 | 雇い人 | `staff.explorerSkillMax` | 0.45 | 0〜1 | 【v1.68】その合計の上限（0 で腕は上がらない） |
+| 雇い人 | `staff.explorerExpeditions` | true | bool | 【v1.76】探検家を今の世代の資源ワールドの遺跡へも送れる（AB-26）。AK Spare Earth が無ければ何も起きない |
+| 雇い人 | `staff.explorerExpeditionFee` | 1.5 | 0〜10 | 【v1.76】その時の給金の倍率（AB-26） |
 | 雇い人 | `staff.showEmployees` | true | bool | 【v0.83】番頭と雇った村にいる運び屋を、市場の近くに村人として立たせる（Q-6） |
 | 村人 | `villager.coinTrades` | true | bool | 村人から買う時の代金をコインにする（H章、14a） |
 | 村人 | `villager.wanderingTraderCoins` | true | bool | 【v0.21】行商人から買う時の代金もコインにする（`coinTrades` が ON の時だけ、14b） |

@@ -2,10 +2,14 @@
 
 Minecraft Java Edition 26.4 向けの Fabric Mod「AK Trade Expansion」の使い方と設計書です。
 
-- [[AK Trade Expansion|使い方]]
-- [[AK Trade Expansion 商品一覧|商品一覧]]
-- [[AK Trade Expansion 設定値一覧|設定値一覧]]
-- [[AK Trade Expansion 設計書（Minecraft Java Edition 26.4 / Fabric）|設計書]]
-- [[AK Trade Expansion 商品・品揃え設計書|商品設計書]]
+- **[[使い方|使い方]]**：導入、遊び方、コマンド、設定の書き方
+- **[[商品一覧|商品一覧]]**：売り買いできる品の値段・在庫・並ぶ市場
+- **[[設定値一覧|設定値一覧]]**：設定ファイルの全部の項目と既定値・範囲
+- **[[設計書|設計書]]**：仕様と計算式（開発する人向け）
+- **[[商品設計書|商品設計書]]**：商品と品揃えの決め方（開発する人向け）
+
+はじめての人は [[導入|使い方-導入]] と [[はじめ方|使い方-はじめ方]] から読んでください。
+
+> 開発中の内容も入っています。公開している版にまだ無い機能は、[更新内容](https://github.com/sr2200/AkTradeExpansionMod/blob/main/docs/release/CHANGES.md)の「未リリース」にあります。
 
 > 使い方の正本はリポジトリの README（商品一覧・設定値一覧は `docs/`）、設計書の正本は `docs/` にあり、この Wiki はそこから自動で作っています。
